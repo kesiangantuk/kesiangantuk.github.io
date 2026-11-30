@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#172554"><meta name="description" content="Aplikasi pencatatan order berdasarkan ID">
+<link rel="manifest" href="manifest.json">
+<title>Order Database</title>
+<style>
+:root{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#172033;background:#f3f5f9}
+*{box-sizing:border-box}body{margin:0}.wrap{max-width:850px;margin:auto;padding:18px 14px 48px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:8px 0 20px}
+h1{font-size:24px;margin:0}small,.muted{color:#65728a}.tag{font-size:12px;background:#e3eafe;color:#29458a;padding:6px 9px;border-radius:30px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.stat,.panel{background:white;border:1px solid #e1e6ef;border-radius:14px;padding:15px;box-shadow:0 2px 8px #17255408}
+.stat strong{display:block;font-size:27px;margin-top:3px}.panel{margin:12px 0}.panel h2{font-size:16px;margin:0 0 8px}
+textarea,input{width:100%;padding:12px;border:1px solid #cbd3e1;border-radius:10px;font:inherit;background:#fff;color:#172033;outline:none}textarea{min-height:180px;resize:vertical}input:focus,textarea:focus{border-color:#4366c5}
+button,.filelabel{border:0;border-radius:10px;padding:11px 14px;font:600 14px system-ui;cursor:pointer;background:#e9edf5;color:#26334c}
+.primary{background:#2349a5;color:white}.danger{color:#b42318;background:#fff0ee}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.actions button{flex:1}
+.hint{font-size:12px;line-height:1.5;margin:8px 0;color:#65728a}
+.toolbar{display:flex;gap:8px;align-items:center;margin:10px 0}.toolbar input{flex:1}
+.item{padding:13px 0;border-bottom:1px solid #e8ebf1;display:flex;justify-content:space-between;gap:12px}.item:last-child{border:0}.item strong{display:block;overflow-wrap:anywhere}.codes{font-size:13px;color:#58657b;margin-top:4px;overflow-wrap:anywhere}.count{font-size:11px;color:#718096;margin-top:6px}
+#message{font-size:13px;margin-top:9px;min-height:20px;color:#2455a5}.empty{text-align:center;color:#778196;padding:25px 5px}
+footer{font-size:12px;color:#68758b;line-height:1.6;margin-top:18px}
+.hidden{display:none!important}
+@media(min-width:650px){.wrap{padding-top:28px}.stats{gap:14px}.panel{padding:19px}}
+</style></head>
+<body><main class="wrap">
+<header><div><h1>Order Database</h1><small>Pencatatan order berdasarkan ID</small></div><span class="tag" id="status">● Lokal</span></header>
+<div class="stats"><div class="stat"><small>Total ID unik</small><strong id="totalIds">0</strong></div><div class="stat"><small>Total kode Dari</small><strong id="totalCodes">0</strong></div></div>
+<section class="panel"><h2>1. Tempel data order</h2><p class="hint">Tempel data mentah dengan label ID dan Dari. Bisa banyak order sekaligus.</p>
+<textarea id="raw" placeholder="Kontak : Miss You✅&#10;Order : 1&#10;Id : 132031839&#10;Nick : 2659&#10;Status : 12 November 21.00&#10;Dari : CBB1&#10;&#10;Kontak : Miss You✅&#10;Order : 1&#10;Id : 132031839&#10;Nick : 2659&#10;Status : 12 November 21.00&#10;Dari : CBZ"></textarea>
+<div class="actions"><button class="primary" id="process">Proses dan simpan</button><button id="clearInput">Kosongkan kolom</button></div><div id="message" role="status"></div></section>
+<section class="panel"><h2>2. Database</h2><div class="toolbar"><input id="search" placeholder="Cari ID atau kode Dari..."><button id="copy">Salin rekap</button></div><div id="records"></div></section>
+<section class="panel"><h2>3. Backup dan pemulihan</h2><p class="hint">Backup menyimpan seluruh database ke file JSON. Simpan file tersebut di Google Drive atau tempat aman.</p>
+<div class="actions"><button class="primary" id="backup">Unduh backup</button><button id="restoreBtn">Pulihkan backup</button><input id="restoreFile" class="hidden" type="file" accept=".json,application/json"></div><p class="hint" id="backupMsg"></p>
+<div class="actions"><button class="danger" id="reset">Hapus seluruh database</button></div></section>
+<footer>Data disimpan di browser/perangkat ini. Data tidak otomatis tersinkron ke perangkat lain. Selalu unduh backup secara berkala dan sebelum membersihkan data browser. Aplikasi ini dapat digunakan tanpa akun dan tanpa koneksi internet setelah file aplikasi diunduh.</footer>
+</main>
+<script>
+const KEY='order_database_standalone_v1';let db={};
+try{db=JSON.parse(localStorage.getItem(KEY)||'{}');if(!db||Array.isArray(db)||typeof db!=='object')db={}}catch(e){db={}}
+const $=id=>document.getElementById(id), sorted=()=>Object.keys(db).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db));$('status').textContent='● Tersimpan';return true}catch(e){$('status').textContent='Gagal simpan';return false}}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){let ids=sorted(),codes=ids.reduce((n,id)=>n+db[id].length,0);$('totalIds').textContent=ids.length.toLocaleString('id-ID');$('totalCodes').textContent=codes.toLocaleString('id-ID');let q=$('search').value.trim().toLowerCase();let found=ids.filter(id=>id.toLowerCase().includes(q)||db[id].some(x=>x.toLowerCase().includes(q)));$('records').innerHTML=found.length?found.map(id=>`<div class="item"><div><strong>ID ${esc(id)}</strong><div class="codes">${db[id].map(esc).join(', ')}</div><div class="count">${db[id].length} kode</div></div><button class="danger" data-del="${esc(id)}">Hapus</button></div>`).join(''):'<div class="empty">'+(ids.length?'Tidak ada hasil pencarian.':'Belum ada data order.')+'</div>';document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{let id=b.dataset.del;if(confirm('Hapus ID '+id+' beserta semua kodenya?')){delete db[id];save();render()}})}
+function parse(txt){let current='',added=0,dupes=0,invalid=0;for(let line of txt.replace(/\r/g,'').split('\n')){let m=line.match(/^\s*id\s*[:：]\s*(.*?)\s*$/i);if(m){current=m[1].trim();if(!current)invalid++;continue}m=line.match(/^\s*dari\s*[:：]\s*(.*?)\s*$/i);if(m){let code=m[1].trim();if(!current||!code){invalid++;continue}db[current]??=[];if(db[current].some(x=>x.toLowerCase()===code.toLowerCase()))dupes++;else{db[current].push(code);added++}}}return{added,dupes,invalid}}
+$('process').onclick=()=>{let t=$('raw').value.trim();if(!t){$('message').textContent='Tempel data terlebih dahulu.';return}if(!/(?:^|\n)\s*id\s*[:：]/i.test(t)||!/(?:^|\n)\s*dari\s*[:：]/i.test(t)){$('message').textContent='Label ID atau Dari tidak ditemukan. Periksa format.';return}let r=parse(t),ok=save();render();$('message').textContent=`Selesai: ${r.added} kode baru, ${r.dupes} duplikat dilewati${r.invalid?', '+r.invalid+' baris tidak lengkap':''}.`+(ok?'':' Penyimpanan gagal; segera backup.');};
+$('clearInput').onclick=()=>{$('raw').value='';$('message').textContent='Kolom input dikosongkan.'};$('search').oninput=render;
+function recap(){return sorted().map(id=>'ID '+id+' > '+db[id].join(', ')).join('\n')}
+$('copy').onclick=async()=>{let s=recap();if(!s){$('backupMsg').textContent='Database masih kosong.';return}try{await navigator.clipboard.writeText(s);$('backupMsg').textContent='Rekap berhasil disalin.'}catch(e){$('backupMsg').textContent='Gagal menyalin. Gunakan Unduh backup.'}};
+$('backup').onclick=()=>{let data={app:'ORDER DATABASE',version:1,exportedAt:new Date().toISOString(),data:db};let a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.href=url;a.download='order-database-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('backupMsg').textContent='Backup berhasil dibuat. Simpan file di tempat aman.'};
+$('restoreBtn').onclick=()=>$('restoreFile').click();$('restoreFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let j=JSON.parse(await f.text()),incoming=j.data||j;if(!incoming||typeof incoming!=='object'||Array.isArray(incoming))throw 0;for(let [id,list] of Object.entries(incoming)){if(!Array.isArray(list)||!list.every(x=>typeof x==='string'))throw 0}if(!confirm('Gabungkan isi backup dengan database yang sekarang?'))return;for(let [id,list] of Object.entries(incoming)){db[id]??=[];for(let c of list)if(!db[id].some(x=>x.toLowerCase()===c.toLowerCase()))db[id].push(c)}save();render();$('backupMsg').textContent='Backup berhasil dipulihkan dan digabung.'}catch(err){$('backupMsg').textContent='File tidak valid atau gagal dibaca.'}finally{e.target.value=''}};
+$('reset').onclick=()=>{if(confirm('Hapus SEMUA database? Pastikan sudah mengunduh backup.'))if(confirm('Konfirmasi terakhir: semua catatan akan dihapus dari browser ini.')){db={};save();render();$('backupMsg').textContent='Database dikosongkan.'}};
+save();render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>
