@@ -57,8 +57,11 @@ async function publicSearch(){
  try{
   const {data:record,error:e}=await sb.from('id_records').select('id,tier,direct_available').eq('id',id).maybeSingle();if(e)throw e;
   const r=record||{id,tier:'Newbie',direct_available:false};
-  const {data:links,error:le}=await sb.from('id_master_accounts').select('username_suffix,master_accounts(username)').eq('id',id);if(le)throw le;
-  const names=(links||[]).map(x=>(x.master_accounts?.username||'')+(x.username_suffix||'')).filter(Boolean);
+  let names=[];
+  if(r.tier!=='VIP'&&r.tier!=='MVP'){
+   const {data:links,error:le}=await sb.from('id_master_accounts').select('username_suffix,master_accounts(username)').eq('id',id);if(le)throw le;
+   names=(links||[]).map(x=>(x.master_accounts?.username||'')+(x.username_suffix||'')).filter(Boolean);
+  }
   const {data:ps,error:pe}=await sb.from('delivery_prices').select('tier,delivery_type,price_idr');if(pe)throw pe;
   const tier=r.tier||'Newbie';const getPrice=(t,d)=>ps.find(p=>p.tier===t&&p.delivery_type===d)?.price_idr;
   const opts=[];const tungguTier=tier==='MVP'?'Rookie':tier;
@@ -66,7 +69,7 @@ async function publicSearch(){
   if(tier==='VIP'||tier==='MVP'){const p=getPrice(tier,'instan');if(p!=null)opts.push(['Pengiriman Instan',p])}
   if((tier==='Rookie'||tier==='Newbie')&&r.direct_available){const p=getPrice(tier,'langsung');if(p!=null)opts.push(['Pengiriman Langsung',p])}
   $('publicResult').innerHTML='<div class="tierbox"><div class="tier">'+esc(tier)+'</div><div class="rid">ID '+esc(id)+'</div></div>'+
-   '<div class="subhead">Akun Terhubung</div><div class="account-list">'+(names.length?names.map(n=>'<div class="account">'+esc(n)+'</div>').join(''):'<div class="account muted">Belum ada akun Kesiangantuk yang terhubung.</div>')+'</div>'+
+   ((tier==='VIP'||tier==='MVP')?'':'<div class="subhead">Akun Terhubung</div><div class="account-list">'+(names.length?names.map(n=>'<div class="account">'+esc(n)+'</div>').join(''):'<div class="account muted">Belum ada akun Kesiangantuk yang terhubung.</div>')+'</div>')+
    '<div class="subhead">Bisa order</div><div class="delivery">'+(opts.length?opts.map(([label,p])=>'<button class="order-btn" data-delivery="'+esc(label)+'" data-price="'+p+'"><strong>BELI</strong><span>'+esc(label)+'</span><small>'+money(p).replace(/^Rp\s*/, 'Rp.')+'</small></button>').join(''):'<div class="muted">Belum ada pilihan pengiriman yang tersedia.</div>')+'</div>';
   $('publicResult').querySelectorAll('[data-delivery]').forEach(b=>b.onclick=()=>orderConfirm(id,tier,b.dataset.delivery,Number(b.dataset.price)));
  }catch(e){say('publicMsg','Gagal mengambil data: '+err(e))}finally{$('searchBtn').disabled=false}
