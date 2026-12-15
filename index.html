@@ -65,7 +65,7 @@ async function publicSearch(){
   if(tier==='VIP'||tier==='MVP'){const p=getPrice(tier,'instan');if(p!=null)opts.push(['Pengiriman Instan',p])}
   if((tier==='Rookie'||tier==='Newbie')&&r.direct_available){const p=getPrice(tier,'langsung');if(p!=null)opts.push(['Pengiriman Langsung',p])}
   $('publicResult').innerHTML='<div class="tierbox"><div class="tier">'+esc(tier)+'</div><div class="rid">ID '+esc(id)+'</div></div>'+
-   '<div class="subhead">Terhubung dengan</div><div class="account-list">'+(names.length?names.map(n=>'<div class="account">Terhubung dengan '+esc(n)+'</div>').join(''):'<div class="account muted">Belum ada Master Akun yang terhubung.</div>')+'</div>'+
+   '<div class="subhead">Terhubung dengan</div><div class="account-list">'+(names.length?names.map(n=>'<div class="account">Terhubung dengan '+esc(n)+'</div>').join(''):'<div class="account muted">Belum ada akun yang terhubung.</div>')+'</div>'+
    '<div class="subhead">Bisa order</div><div class="delivery">'+(opts.length?opts.map(([label,p])=>'<button class="primary" data-delivery="'+esc(label)+'" data-price="'+p+'">'+esc(label)+'<small>'+money(p)+'</small></button>').join(''):'<div class="muted">Belum ada pilihan pengiriman yang tersedia.</div>')+'</div>';
   $('publicResult').querySelectorAll('[data-delivery]').forEach(b=>b.onclick=()=>orderConfirm(id,tier,b.dataset.delivery,Number(b.dataset.price)));
  }catch(e){say('publicMsg','Gagal mengambil data: '+err(e))}finally{$('searchBtn').disabled=false}
