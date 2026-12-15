@@ -76,11 +76,14 @@ async function publicSearch(){
 }
 async function orderConfirm(id,tier,delivery,price){
  if(!confirm('Lanjut order?\n\n'+delivery+' · '+money(price)))return;
- try{if(!waNumber){const {data}=await sb.from('public_contact_settings').select('setting_value').eq('setting_key','whatsapp_number').maybeSingle();waNumber=data?.setting_value||''}
-  const num=waNumber.replace(/\D/g,'');if(!num){alert('Nomor WhatsApp admin belum diatur.');return}
+ const popup=window.open('about:blank','_blank');
+ if(!popup){alert('Browser memblokir tab WhatsApp. Izinkan pop-up untuk melanjutkan order.');return}
+ try{
+  if(!waNumber){const {data,error}=await sb.from('public_contact_settings').select('setting_value').eq('setting_key','whatsapp_number').maybeSingle();if(error)throw error;waNumber=data?.setting_value||''}
+  const num=waNumber.replace(/\D/g,'');if(!num){popup.close();alert('Nomor WhatsApp admin belum diatur.');return}
   const msg='Min mau order starlight\n\nID: '+id+'\nTier: '+tier+'\nPesanan: '+delivery+'\nHarga: '+money(price);
-  window.open('https://wa.me/'+num+'?text='+encodeURIComponent(msg),'_blank','noopener');
- }catch(e){alert('Tidak dapat membuka WhatsApp: '+err(e))}
+  popup.location.href='https://wa.me/'+num+'?text='+encodeURIComponent(msg);
+ }catch(e){popup.close();alert('Tidak dapat membuka WhatsApp: '+err(e))}
 }
 function showAdmin(on){$('publicView').classList.toggle('hidden',on);$('adminLoginView').classList.add('hidden');$('adminView').classList.toggle('hidden',!on);if(on){$('adminWelcome').textContent=currentUser?.email||'';loadAdmin()}}
 async function login(){say('loginMsg','Memeriksa akun...');$('loginBtn').disabled=true;try{const {data,error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;if(data.user?.app_metadata?.role!=='admin'){await sb.auth.signOut();throw new Error('Akun ini tidak memiliki hak admin.')}currentUser=data.user;showAdmin(true)}catch(e){say('loginMsg',err(e))}finally{$('loginBtn').disabled=false}}
@@ -164,15 +167,45 @@ async function exportBackup(){
  }catch(e){say('backupMsg','Backup gagal: '+err(e))}
 }
 async function restoreBackup(file){
- try{const j=JSON.parse(await file.text()),d=j.data;if(!d)throw new Error('Format backup tidak dikenali.');if(Array.isArray(d)){const entries=[];for(const [id,raws] of Object.entries(d))if(/^\d+$/.test(id)&&Array.isArray(raws))for(const raw of raws)if(typeof raw==='string')entries.push({id,raw});const r=await ingest(entries);say('backupMsg','Backup lama berhasil digabung: '+r.ids+' ID, '+r.raw+' data mentah.');return}
+ try{
+  const j=JSON.parse(await file.text()),d=j.data;
+  if(!d)throw new Error('Format backup tidak dikenali.');
+  if(Array.isArray(d)){
+   const entries=[];
+   for(const [id,raws] of Object.entries(d))if(/^\d+$/.test(id)&&Array.isArray(raws))for(const raw of raws)if(typeof raw==='string')entries.push({id,raw});
+   const r=await ingest(entries);say('backupMsg','Backup lama berhasil digabung: '+r.ids+' ID, '+r.raw+' data mentah.');return;
+  }
   if(!Array.isArray(d.id_records)||!Array.isArray(d.id_raw_entries))throw new Error('Backup tidak memiliki tabel ID dan data mentah.');
-  const ids=d.id_records.filter(x=>/^\d+$/.test(x.id)).map(x=>({id:x.id,tier:tiers.includes(x.tier)?x.tier:'Newbie'}));for(let i=0;i<ids.length;i+=400){const {error}=await sb.from('id_records').upsert(ids.slice(i,i+400),{onConflict:'id',ignoreDuplicates:true});if(error)throw error}
-  const entries=d.id_raw_entries.filter(x=>/^\d+$/.test(x.id)&&typeof x.raw_value==='string').map(x=>({id:x.id,raw:x.raw_value}));await mergeRawEntries(entries)
-  if(Array.isArray(d.master_accounts))for(const a of d.master_accounts){const {error}=await sb.from('master_accounts').upsert({code:a.code,username:a.username,direct_stock:a.direct_stock||0},{onConflict:'code'});if(error)throw error}
-  if(Array.isArray(d.id_master_accounts)){const rels=d.id_master_accounts.map(x=>({...x,username_suffix:x.username_suffix||''}));for(let i=0;i<rels.length;i+=500){const {error}=await sb.from('id_master_accounts').upsert(rels.slice(i,i+500),{onConflict:'id,master_account_id,username_suffix',ignoreDuplicates:true});if(error)throw error}}
+  const ids=d.id_records.filter(x=>/^\d+$/.test(x.id)).map(x=>({id:x.id,tier:tiers.includes(x.tier)?x.tier:'Newbie'}));
+  for(let i=0;i<ids.length;i+=400){const {error}=await sb.from('id_records').upsert(ids.slice(i,i+400),{onConflict:'id',ignoreDuplicates:true});if(error)throw error}
+  const entries=d.id_raw_entries.filter(x=>/^\d+$/.test(x.id)&&typeof x.raw_value==='string').map(x=>({id:x.id,raw:x.raw_value}));
+  await mergeRawEntries(entries);
+  const oldAccountCodeById=new Map();
+  if(Array.isArray(d.master_accounts)){
+   for(const a of d.master_accounts){
+    if(a.id&&a.code)oldAccountCodeById.set(a.id,a.code);
+    const {error}=await sb.from('master_accounts').upsert({code:a.code,username:a.username,direct_stock:a.direct_stock??0},{onConflict:'code'});
+    if(error)throw error;
+   }
+  }
+  const currentAccounts=await fetchAllRows('master_accounts','id,code');
+  const currentAccountIdByCode=new Map(currentAccounts.map(a=>[a.code,a.id]));
+  if(Array.isArray(d.id_master_accounts)){
+   const rels=[];
+   for(const x of d.id_master_accounts){
+    const oldCode=oldAccountCodeById.get(x.master_account_id);
+    const mappedId=oldCode?currentAccountIdByCode.get(oldCode):currentAccounts.find(a=>a.id===x.master_account_id)?.id;
+    if(!mappedId)throw new Error('Master Akun untuk salah satu hubungan ID tidak ditemukan. Pastikan data Master Akun ada di backup.');
+    rels.push({...x,master_account_id:mappedId,username_suffix:x.username_suffix||''});
+   }
+   for(let i=0;i<rels.length;i+=500){const {error}=await sb.from('id_master_accounts').upsert(rels.slice(i,i+500),{onConflict:'id,master_account_id,username_suffix',ignoreDuplicates:true});if(error)throw error}
+  }
   if(Array.isArray(d.delivery_prices))for(const p of d.delivery_prices){const {error}=await sb.from('delivery_prices').upsert(p,{onConflict:'tier,delivery_type'});if(error)throw error}
-  if(Array.isArray(d.app_settings))for(const s of d.app_settings){const {error}=await sb.from('app_settings').upsert(s,{onConflict:'setting_key'});if(error)throw error;if(s.setting_key==='whatsapp_number'){const {error:pe}=await sb.from('public_contact_settings').upsert(s,{onConflict:'setting_key'});if(pe)throw pe}}
-  say('backupMsg','Backup berhasil digabung tanpa menghapus data yang sudah ada.');await loadAdmin()
+  if(Array.isArray(d.app_settings))for(const setting of d.app_settings){
+   const {error}=await sb.from('app_settings').upsert(setting,{onConflict:'setting_key'});if(error)throw error;
+   if(setting.setting_key==='whatsapp_number'){const {error:pe}=await sb.from('public_contact_settings').upsert(setting,{onConflict:'setting_key'});if(pe)throw pe}
+  }
+  say('backupMsg','Backup berhasil digabung tanpa menghapus data yang sudah ada.');await loadAdmin();
  }catch(e){say('backupMsg','Restore gagal: '+err(e))}
 }
 function activateTab(name){document.querySelectorAll('.admin-tab').forEach(x=>x.classList.toggle('hidden',x.id!=='tab-'+name));document.querySelectorAll('#adminNav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===name));if(name==='tiers')renderIdSearch()}
