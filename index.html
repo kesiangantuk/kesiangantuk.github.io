@@ -163,7 +163,7 @@ async function exportBackup(){
  say('backupMsg','Menyiapkan backup...');try{
   const tables=['id_records','master_accounts','id_master_accounts','id_raw_entries','delivery_prices','app_settings'];const data={};
   for(const t of tables)data[t]=await fetchAllRows(t)
-  const blob=new Blob([JSON.stringify({app:'Kesiangantuk Database',version:2,exportedAt:new Date().toISOString(),data},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='kesiangantuk-database-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href);say('backupMsg','Backup berhasil dibuat.')
+  const blob=new Blob([JSON.stringify({app:'Kesiangantuk Database',version:2,exportedAt:new Date().toISOString(),data},null,2)],{type:'application/json'});const objectUrl=window.URL.createObjectURL(blob);const a=document.createElement('a');a.href=objectUrl;a.download='kesiangantuk-database-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>window.URL.revokeObjectURL(objectUrl),1000);say('backupMsg','Backup berhasil dibuat.')
  }catch(e){say('backupMsg','Backup gagal: '+err(e))}
 }
 async function restoreBackup(file){
