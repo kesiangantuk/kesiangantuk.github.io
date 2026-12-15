@@ -2,47 +2,244 @@
 <html lang="id">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f8dce8"><meta name="description" content="Aplikasi pencatatan order berdasarkan ID">
-<link rel="manifest" href="manifest.json">
-<title>Order Database</title>
+<meta name="theme-color" content="#f8dce8"><meta name="description" content="Kesiangantuk Database">
+<title>Kesiangantuk Database</title>
 <style>
-:root{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#573c4b;background:#fff7fa;--pink:#d985a7;--pink-dark:#a9587b;--pink-soft:#fbe5ed;--pink-pale:#fff1f6;--line:#f0dce5;--muted:#a18492;--white:#fff;--shadow:0 8px 24px rgba(153,91,119,.07)}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#fff1f6 0,#fff8fa 250px,#fff8fa 100%);min-height:100vh}.wrap{max-width:760px;margin:auto;padding:calc(18px + env(safe-area-inset-top)) 15px calc(40px + env(safe-area-inset-bottom))}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 2px 18px}.brand{display:flex;align-items:center;gap:11px}.logo{width:46px;height:46px;border-radius:16px;background:#f6d8e4;color:#a9587b;display:grid;place-items:center;box-shadow:inset 0 0 0 1px #efcbd9}.brand h1{font-size:22px;line-height:1.15;margin:0;color:#694657;letter-spacing:-.5px}.brand small{display:block;color:#ae8798;margin-top:4px;font-size:12px}.tag{font-size:11px;font-weight:700;background:#f5e4eb;color:#a9587b;padding:8px 10px;border-radius:30px;white-space:nowrap}
-.card{background:var(--white);border:1px solid #f2e2e9;border-radius:21px;padding:16px;margin:12px 0;box-shadow:var(--shadow)}.search-card{padding:16px}.section-title{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:750;margin:0 0 12px;color:#704b5d}.section-title svg{color:#bd7895}.search-wrap{display:flex;align-items:center;gap:10px;border:1px solid #efd8e3;background:#fff9fb;border-radius:14px;padding:0 13px}.search-wrap input{border:0;background:transparent;padding:14px 0;min-width:0;flex:1;outline:none;color:#573c4b;font:inherit;font-size:15px}.search-wrap input::placeholder,textarea::placeholder{color:#c1a7b3}.search-hint{font-size:11px;color:#b08d9c;margin:8px 2px 0}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin:12px 0}.stat{border-radius:18px;padding:15px;background:linear-gradient(145deg,#f9dfe9,#fcebf1);border:1px solid #f4d8e3}.stat:nth-child(2){background:linear-gradient(145deg,#fce8ef,#fff0f5)}.stat-top{display:flex;align-items:center;justify-content:space-between;color:#a9587b;font-size:12px;font-weight:650}.stat strong{display:block;font-size:28px;letter-spacing:-.7px;color:#70485a;margin-top:5px}.stat .sub{font-size:10px;color:#a98494;margin-top:1px}
-.quick-title{font-size:14px;font-weight:750;color:#704b5d;margin:18px 3px 9px;display:flex;align-items:center;gap:8px}.quick-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.action-card{border:1px solid #f1e0e7;background:#fff;border-radius:17px;padding:14px;text-align:left;min-height:91px;color:#704b5d;box-shadow:var(--shadow);cursor:pointer}.action-card .ic{width:34px;height:34px;display:grid;place-items:center;background:#fceaf1;border-radius:12px;color:#b66d8c;margin-bottom:9px}.action-card b{display:block;font-size:13px}.action-card small{display:block;font-size:10px;color:#ad8b99;margin-top:3px}
-.panel-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.panel-heading h2{font-size:15px;margin:0;color:#704b5d;display:flex;align-items:center;gap:8px}.panel-heading h2 svg{color:#bd7895}.pill{font-size:10px;font-weight:700;color:#a9587b;background:#fbeaf1;padding:6px 9px;border-radius:30px;white-space:nowrap}
-textarea{width:100%;min-height:175px;resize:vertical;padding:13px;border:1px solid #efd8e3;border-radius:14px;font-family:inherit;font-size:14px;line-height:1.55;background:#fff9fb;color:#573c4b;outline:none}textarea:focus,.search-wrap:focus-within{border-color:#d98eaa;box-shadow:0 0 0 3px #fbe8ef}button{border:0;border-radius:13px;padding:12px 14px;font:650 13px system-ui;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}.primary{background:#d783a4;color:#fff;box-shadow:0 5px 12px #d783a433}.secondary{background:#f9e9ef;color:#87576c}.danger{background:#fff0f1;color:#b35c66}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:11px}.actions button{flex:1}.hint{font-size:11px;line-height:1.55;color:#ae8d9c;margin:7px 1px 11px}#message,#backupMsg{font-size:12px;line-height:1.5;margin-top:9px;min-height:16px;color:#a9587b}.result-area{margin-top:12px}.item{padding:13px 0;border-bottom:1px solid #f2e5eb;display:flex;justify-content:space-between;align-items:center;gap:12px}.item:last-child{border:0}.item strong{display:block;overflow-wrap:anywhere;color:#674657;font-size:14px}.codes{font-size:13px;color:#896b7a;margin-top:5px;overflow-wrap:anywhere}.count{font-size:10px;color:#b08d9c;margin-top:5px}.empty{text-align:center;color:#b08d9c;padding:20px 5px;font-size:12px}.result-label{font-size:11px;color:#ad8797;margin:12px 2px 3px}.toggle{width:100%;justify-content:space-between;background:#fff4f8;color:#8e5b72;border:1px solid #f2dce6;margin-top:9px}.toggle .left{display:flex;align-items:center;gap:8px}.rotate{transition:transform .2s}.toggle[aria-expanded="true"] .rotate{transform:rotate(180deg)}#records{margin-top:8px}.hidden{display:none!important}.file-input{display:none}footer{text-align:center;font-size:10px;color:#b08d9c;line-height:1.6;margin:20px 8px 0}footer .heart{color:#d58ca8}
-@media(min-width:600px){.wrap{padding-top:28px}.card{padding:19px}.stats{gap:14px}.brand h1{font-size:24px}}
-</style></head>
+:root{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#573c4b;background:#fff7fa;--pink:#d985a7;--dark:#a9587b;--soft:#fbe5ed;--line:#f0dce5;--muted:#a18492;--shadow:0 8px 24px rgba(153,91,119,.07)}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(180deg,#fff0f5 0,#fff8fa 250px)}button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:13px;padding:12px 15px;font-weight:700;font-size:13px}button:disabled{opacity:.5;cursor:not-allowed}.wrap{max-width:900px;margin:auto;padding:calc(18px + env(safe-area-inset-top)) 15px calc(38px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:5px 2px 18px}.brand{display:flex;align-items:center;gap:11px}.logo{width:46px;height:46px;border-radius:16px;background:#f6d8e4;color:#a9587b;display:grid;place-items:center}.brand h1{font-size:21px;line-height:1.15;margin:0;color:#694657;letter-spacing:-.5px}.brand small{display:block;color:#ae8798;margin-top:4px;font-size:11px}.status{font-size:10px;font-weight:750;background:#f5e4eb;color:#a9587b;padding:8px 10px;border-radius:30px}
+.card{background:#fff;border:1px solid #f2e2e9;border-radius:20px;padding:16px;margin:12px 0;box-shadow:var(--shadow)}.title{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;margin:0 0 12px;color:#704b5d}.title .ico{color:#bd7895}.muted{font-size:11px;line-height:1.55;color:#ae8d9c}.searchrow{display:flex;gap:9px}.field{width:100%;min-width:0;border:1px solid #efd8e3;background:#fff9fb;border-radius:13px;padding:13px;color:#573c4b;outline:none;font-size:14px}.field:focus,textarea:focus{border-color:#d98eaa;box-shadow:0 0 0 3px #fbe8ef}.searchrow .field{flex:1}.primary{background:#d783a4;color:#fff;box-shadow:0 5px 12px #d783a433}.secondary{background:#f9e9ef;color:#87576c}.danger{background:#fff0f1;color:#b35c66}.quiet{background:#fff4f8;color:#8e5b72;border:1px solid #f2dce6}.full{width:100%}.msg{font-size:12px;line-height:1.5;color:#a9587b;margin-top:9px;min-height:16px}.result{margin-top:13px}.tierbox{border-radius:18px;background:linear-gradient(135deg,#fbe5ed,#fff3f7);padding:17px;margin-bottom:12px}.tier{font-size:27px;font-weight:900;color:#a9587b;line-height:1}.rid{font-size:11px;color:#a98797;margin-top:7px}.subhead{font-size:11px;color:#b18b9c;font-weight:750;margin:13px 0 7px}.account-list{max-height:108px;overflow:auto;border-radius:12px;background:#fff9fb;padding:8px 11px}.account{font-size:12px;padding:5px 0;border-bottom:1px solid #f4e8ed}.account:last-child{border:0}.delivery{display:flex;flex-wrap:wrap;gap:8px}.delivery button{flex:1 1 145px;text-align:center;line-height:1.35}.delivery .order-btn{background:linear-gradient(135deg,#d9a441,#f0cf79);color:#5c4217;box-shadow:0 5px 14px rgba(190,143,42,.28);border:1px solid #d5a33f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}.delivery .order-btn strong,.delivery .order-btn span,.delivery .order-btn small{display:block;width:100%;text-align:center}.delivery .order-btn strong{font-size:13px;font-weight:900;letter-spacing:.7px}.delivery .order-btn span{font-size:12px;font-weight:700}.delivery .order-btn small{font-size:11px;font-weight:650;margin-top:0}.delivery small{display:block;font-size:10px;font-weight:550;opacity:.85;margin-top:3px}.nav{display:flex;gap:7px;overflow:auto;padding:2px 0 8px}.nav button{white-space:nowrap;padding:9px 12px;font-size:11px;background:#f9e9ef;color:#87576c}.nav button.active{background:#d783a4;color:white}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.stat{padding:12px;border:1px solid #f2dce6;border-radius:15px;background:#fff8fb}.stat b{display:block;font-size:22px;color:#70485a}.stat span{font-size:10px;color:#ad8797}.adminhead{display:flex;justify-content:space-between;align-items:center;gap:10px}.adminhead h2{font-size:16px;margin:0}.row{display:flex;gap:8px;align-items:center}.row>*{min-width:0;flex:1}.stack{display:grid;gap:9px}.tablelist{display:grid;gap:8px;margin-top:10px}.item{border:1px solid #f1e3e9;border-radius:13px;padding:10px;background:#fffafd}.itemtop{display:flex;justify-content:space-between;align-items:center;gap:8px}.item strong{font-size:13px;color:#68495a;overflow-wrap:anywhere}.item small{font-size:10px;color:#a88a98}.badge{font-size:10px;font-weight:800;padding:5px 8px;border-radius:20px;background:#fbeaf1;color:#a9587b}.tiercol{border:1px solid #f1dfe7;border-radius:14px;padding:9px;min-width:0;background:#fffafd}.tiercol h3{font-size:12px;color:#a9587b;margin:0 0 8px;text-align:center}.tierid{font-size:11px;padding:7px 5px;border-bottom:1px solid #f4e8ed;overflow-wrap:anywhere}.tierid:last-child{border:0}.hidden{display:none!important}textarea{width:100%;min-height:155px;resize:vertical;border:1px solid #efd8e3;background:#fff9fb;border-radius:13px;padding:12px;font-size:13px;line-height:1.5;color:#573c4b;outline:none}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.actions button{flex:1}.pricegrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.priceitem{background:#fff9fb;border:1px solid #f1e2e9;padding:10px;border-radius:12px}.priceitem label{font-size:11px;color:#8b6578;font-weight:700;display:block;margin-bottom:6px}.priceitem input{width:100%;padding:9px;border:1px solid #efd8e3;border-radius:9px;background:white}.foot{text-align:center;font-size:10px;color:#b08d9c;margin:20px 8px}.file{display:none}
+@media(min-width:650px){.wrap{padding-top:28px}.card{padding:19px}.brand h1{font-size:24px}.public-layout{display:grid;grid-template-columns:1fr 1fr;gap:12px}.public-layout .card{margin:0}.wide{grid-column:1/-1}}
+</style>
+</head>
 <body><main class="wrap">
-<header><div class="brand"><div class="logo" aria-hidden="true"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg></div><div><h1>Order Database</h1><small>Your order management ♡</small></div></div><span class="tag" id="status">● Lokal</span></header>
-<section class="card search-card"><div class="section-title"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Pencarian Database</div><div class="search-wrap"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#bd7895" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="search" placeholder="Cari ID atau kode Dari..." autocomplete="off"></div><div class="search-hint">Masukkan ID atau kode untuk menemukan data.</div><div id="searchResults" class="result-area"></div></section>
-<div class="stats"><div class="stat"><div class="stat-top"><span>Total ID unik</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg></div><strong id="totalIds">0</strong><div class="sub">ID tersimpan</div></div><div class="stat"><div class="stat-top"><span>Total kode Dari</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m20.6 13.4-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1"/></svg></div><strong id="totalCodes">0</strong><div class="sub">Kode terdaftar</div></div></div>
-<div class="quick-title"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#bd7895" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18"/></svg>Pengelolaan Data</div>
-<div class="quick-actions"><button class="action-card" id="backup"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg></span><b>Backup Database</b><small>Unduh cadangan data</small></button><button class="action-card" id="restoreBtn"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg></span><b>Restore Database</b><small>Pulihkan cadangan</small></button></div>
-<section class="card"><div class="panel-heading"><h2><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M4 5.5v13A2.5 2.5 0 0 1 6.5 16H20"/></svg>Input Data Pesanan</h2><span class="pill">Admin</span></div><p class="hint">Tempel data mentah dengan label ID dan Dari. Bisa banyak order sekaligus.</p>
-<textarea id="raw" placeholder="Kontak : Miss You✅&#10;Order : 1&#10;Id : 132031839&#10;Nick : 2659&#10;Status : 12 November 21.00&#10;Dari : CBB1&#10;&#10;Kontak : Miss You✅&#10;Order : 1&#10;Id : 132031839&#10;Nick : 2659&#10;Status : 12 November 21.00&#10;Dari : CBZ"></textarea><div class="actions"><button class="primary" id="process"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Proses dan simpan</button><button class="secondary" id="clearInput"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6"/></svg>Kosongkan</button></div><div id="message" role="status"></div></section>
-<section class="card"><div class="panel-heading"><h2><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18v13H3zM3 7l2-4h14l2 4M8 11h8"/></svg>Database Tersimpan</h2><span class="pill" id="dbCount">0 ID</span></div><p class="hint">Daftar disembunyikan agar halaman tetap ringkas. Gunakan pencarian di bagian paling atas untuk menemukan data.</p><button class="toggle" id="toggleDb" aria-expanded="false"><span class="left"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M4 12h16M4 19h16"/></svg><span id="toggleLabel">Lihat semua database</span></span><svg class="rotate" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button><div id="records" class="hidden"></div><div class="actions"><button class="secondary" id="copy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>Salin rekap</button><button class="danger" id="reset"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6"/></svg>Hapus semua</button></div><div id="backupMsg"></div><input id="restoreFile" class="file-input" type="file" accept=".json,application/json"></section>
-<footer><span class="heart">♡</span> ORDER DATABASE · Data tersimpan di browser/perangkat ini.<br>Backup berkala untuk menjaga keamanan data.</footer>
+<header><div class="brand"><button class="logo" id="adminAccessBtn" type="button" aria-label="Buka login admin" title="Login Admin">♡</button><div><h1>Kesiangantuk Database</h1><small>Database ID & layanan Starlight</small></div></div><span class="status" id="status">● Menghubungkan</span></header>
+<section id="adminLoginView" class="hidden" hidden aria-hidden="true"><section class="card"><div class="adminhead"><h2 class="title">Login Admin</h2><button class="quiet" id="backToSearch" type="button">Kembali</button></div><div id="loginBox" class="stack"><input class="field" id="email" type="email" placeholder="Email admin" autocomplete="username"><input class="field" id="password" type="password" placeholder="Password" autocomplete="current-password"><button class="primary full" id="loginBtn">Masuk Admin</button><div class="msg" id="loginMsg"></div></div></section></section>
+<section id="publicView">
+<div class="public-layout">
+<section class="card wide"><h2 class="title"><span class="ico">⌕</span>Cari ID</h2><div class="searchrow"><input class="field" id="searchId" inputmode="numeric" autocomplete="off" placeholder="Masukkan ID angka"><button class="primary" id="searchBtn">Cari</button></div><div class="muted" style="margin-top:8px">Masukkan ID dengan benar lalu tekan Cari.</div><div class="result" id="publicResult"></div><div class="msg" id="publicMsg"></div></section>
+<section class="card"><h2 class="title"><span class="ico">♡</span>Informasi</h2><div class="muted">Cari ID untuk melihat tier, akun yang terhubung, dan pilihan pengiriman yang tersedia.</div></section>
+
+</div></section>
+
+<section id="adminView" class="hidden">
+<section class="card"><div class="adminhead"><div><h2>Panel Admin</h2><div class="muted" id="adminWelcome"></div></div><button class="secondary" id="logoutBtn">Keluar</button></div></section>
+<nav class="nav" id="adminNav"><button class="active" data-tab="overview">Ringkasan</button><button data-tab="input">Input Data</button><button data-tab="tiers">Tier ID</button><button data-tab="accounts">Master Akun</button><button data-tab="prices">Harga</button><button data-tab="settings">Pengaturan</button><button data-tab="backup">Backup</button></nav>
+<section class="card admin-tab" id="tab-overview"><h2 class="title">Ringkasan Database</h2><div class="grid3"><div class="stat"><b id="statIds">0</b><span>Total ID</span></div><div class="stat"><b id="statRaw">0</b><span>Data mentah</span></div><div class="stat"><b id="statAccounts">0</b><span>Master Akun</span></div></div><div class="muted" style="margin-top:12px">Data tersimpan online di Supabase.</div></section>
+<section class="card admin-tab hidden" id="tab-input"><h2 class="title">Input Data Pesanan</h2><p class="muted">Tempel data mentah berisi label Id dan Dari. Data baru digabung ke database, data lama tidak diganti.</p><textarea id="rawInput" placeholder="Kontak : ...&#10;Order : ...&#10;Id : 132031839&#10;Nick : ...&#10;Status : ...&#10;Dari : CBG1"></textarea><div class="actions"><button class="primary" id="processRaw">Proses & Simpan</button><button class="secondary" id="clearRaw">Kosongkan</button></div><div class="msg" id="rawMsg"></div></section>
+<section class="card admin-tab hidden" id="tab-tiers"><h2 class="title">Cari & Atur Tier ID</h2><input class="field" id="adminIdSearch" inputmode="numeric" placeholder="Cari ID..."><div id="adminIdResult" class="tablelist"></div><h2 class="title" style="margin-top:20px">ID di Atas Newbie</h2><div class="grid3" id="tierColumns"></div></section>
+<section class="card admin-tab hidden" id="tab-accounts"><h2 class="title">Master Akun</h2><div class="stack"><input class="field" id="accCode" placeholder="Kode internal, contoh CBG"><input class="field" id="accName" placeholder="Username publik, contoh Kesiangantuk Star G"><div class="row"><input class="field" id="accStock" type="number" min="0" step="1" value="0" placeholder="Stok langsung"><button class="primary" id="saveAccount">Tambah Akun</button></div><input type="hidden" id="accId"><div class="msg" id="accountMsg"></div></div><input class="field" id="accountSearch" placeholder="Cari kode atau username..." style="margin-top:12px"><div class="tablelist" id="accountList"></div></section>
+<section class="card admin-tab hidden" id="tab-prices"><h2 class="title">Harga Pengiriman</h2><div class="muted" style="margin-bottom:10px">Masukkan angka rupiah tanpa titik. Kosongkan untuk menyembunyikan opsi tersebut.</div><div class="pricegrid" id="priceGrid"></div><button class="primary full" id="savePrices" style="margin-top:12px">Simpan Harga</button><div class="msg" id="priceMsg"></div></section>
+<section class="card admin-tab hidden" id="tab-settings"><h2 class="title">Pengaturan WhatsApp</h2><label class="muted" for="waNumber">Nomor WhatsApp admin (format internasional, contoh 62812...)</label><input class="field" id="waNumber" inputmode="tel" placeholder="628xxxxxxxxxx" style="margin-top:8px"><button class="primary full" id="saveSettings" style="margin-top:10px">Simpan Nomor</button><div class="msg" id="settingsMsg"></div></section>
+<section class="card admin-tab hidden" id="tab-backup"><h2 class="title">Backup & Restore</h2><p class="muted">Backup berisi ID, tier, data mentah, hubungan Master Akun, harga, Master Akun, dan pengaturan.</p><div class="actions"><button class="primary" id="exportBtn">Unduh Backup</button><button class="secondary" id="restoreBtn">Restore JSON</button></div><input type="file" class="file" id="restoreFile" accept=".json,application/json"><div class="msg" id="backupMsg"></div></section>
+</section>
+<footer class="foot">Kesiangantuk Database · Soft pink milk ♡</footer>
 </main>
-<script>
-const KEY='order_database_standalone_v1';let db={};let showAll=false;
-try{db=JSON.parse(localStorage.getItem(KEY)||'{}');if(!db||Array.isArray(db)||typeof db!=='object')db={}}catch(e){db={}}
-const $=id=>document.getElementById(id),sorted=()=>Object.keys(db).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
-function save(){try{localStorage.setItem(KEY,JSON.stringify(db));$('status').textContent='● Tersimpan';return true}catch(e){$('status').textContent='Gagal simpan';return false}}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function rowHtml(id){return `<div class="item"><div><strong>ID ${esc(id)}</strong><div class="codes">${db[id].map(esc).join(', ')}</div><div class="count">${db[id].length} kode</div></div><button class="danger" data-del="${esc(id)}">Hapus</button></div>`}
-function bindDeletes(root){root.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{let id=b.dataset.del;if(confirm('Hapus ID '+id+' beserta semua kodenya?')){delete db[id];save();render()}})}
-function render(){let ids=sorted(),codes=ids.reduce((n,id)=>n+db[id].length,0);$('totalIds').textContent=ids.length.toLocaleString('id-ID');$('totalCodes').textContent=codes.toLocaleString('id-ID');$('dbCount').textContent=ids.length.toLocaleString('id-ID')+' ID';let q=$('search').value.trim().toLowerCase();$('searchResults').innerHTML='';if(q){let found=ids.filter(id=>id.toLowerCase().includes(q)||db[id].some(x=>x.toLowerCase().includes(q)));$('searchResults').innerHTML='<div class="result-label">'+found.length+' hasil pencarian</div>'+(found.length?found.map(rowHtml).join(''):'<div class="empty">Tidak ada data yang cocok.</div>');bindDeletes($('searchResults'))}let records=$('records');if(showAll){records.classList.remove('hidden');records.innerHTML=ids.length?ids.map(rowHtml).join(''):'<div class="empty">Belum ada data order.</div>';bindDeletes(records)}else{records.classList.add('hidden');records.innerHTML=''}$('toggleDb').setAttribute('aria-expanded',String(showAll));$('toggleLabel').textContent=showAll?'Tutup daftar database':'Lihat semua database'}
-function parse(txt){let current='',added=0,dupes=0,invalid=0;for(let line of txt.replace(/\r/g,'').split('\n')){let m=line.match(/^\s*id\s*[:：]\s*(.*?)\s*$/i);if(m){current=m[1].trim();if(!current)invalid++;continue}m=line.match(/^\s*dari\s*[:：]\s*(.*?)\s*$/i);if(m){let code=m[1].trim();if(!current||!code){invalid++;continue}db[current]??=[];if(db[current].some(x=>x.toLowerCase()===code.toLowerCase()))dupes++;else{db[current].push(code);added++}}}return{added,dupes,invalid}}
-$('process').onclick=()=>{let t=$('raw').value.trim();if(!t){$('message').textContent='Tempel data terlebih dahulu.';return}if(!/(?:^|\n)\s*id\s*[:：]/i.test(t)||!/(?:^|\n)\s*dari\s*[:：]/i.test(t)){$('message').textContent='Label ID atau Dari tidak ditemukan. Periksa format.';return}let r=parse(t),ok=save();render();$('message').textContent=`Selesai: ${r.added} kode baru, ${r.dupes} duplikat dilewati${r.invalid?', '+r.invalid+' baris tidak lengkap':''}.`+(ok?'':' Penyimpanan gagal; segera backup.');};
-$('clearInput').onclick=()=>{$('raw').value='';$('message').textContent='Kolom input dikosongkan.'};$('search').oninput=render;$('toggleDb').onclick=()=>{showAll=!showAll;render()};
-function recap(){return sorted().map(id=>'ID '+id+' > '+db[id].join(', ')).join('\n')}
-$('copy').onclick=async()=>{let s=recap();if(!s){$('backupMsg').textContent='Database masih kosong.';return}try{await navigator.clipboard.writeText(s);$('backupMsg').textContent='Rekap berhasil disalin.'}catch(e){$('backupMsg').textContent='Gagal menyalin. Coba gunakan browser yang mengizinkan akses clipboard.'}};
-$('backup').onclick=()=>{let data={app:'ORDER DATABASE',version:1,exportedAt:new Date().toISOString(),data:db};let a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.href=url;a.download='order-database-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('backupMsg').textContent='Backup berhasil dibuat. Simpan file di tempat aman.'};
-$('restoreBtn').onclick=()=>$('restoreFile').click();$('restoreFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let j=JSON.parse(await f.text()),incoming=j.data||j;if(!incoming||typeof incoming!=='object'||Array.isArray(incoming))throw 0;for(let [id,list] of Object.entries(incoming)){if(!Array.isArray(list)||!list.every(x=>typeof x==='string'))throw 0}if(!confirm('Gabungkan isi backup dengan database yang sekarang?'))return;for(let [id,list] of Object.entries(incoming)){db[id]??=[];for(let c of list)if(!db[id].some(x=>x.toLowerCase()===c.toLowerCase()))db[id].push(c)}save();render();$('backupMsg').textContent='Backup berhasil dipulihkan dan digabung.'}catch(err){$('backupMsg').textContent='File tidak valid atau gagal dibaca.'}finally{e.target.value=''}};
-$('reset').onclick=()=>{if(confirm('Hapus SEMUA database? Pastikan sudah mengunduh backup.'))if(confirm('Konfirmasi terakhir: semua catatan akan dihapus dari browser ini.')){db={};save();render();$('backupMsg').textContent='Database dikosongkan.'}};
-save();render();if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
-</script></body></html>
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.89.0';
+const URL='https://vhzdkhtormajqvjdfprd.supabase.co';
+const KEY='sb_publishable_-BbAUEjJvt-W4nVzHe5QIg_vmZyVjzF';
+const sb=createClient(URL,KEY);
+const $=id=>document.getElementById(id), money=n=>'Rp'+Number(n).toLocaleString('id-ID');
+let currentUser=null, currentSearch='', accounts=[], prices=[], waNumber='';
+const tiers=['VIP','MVP','Rookie','Newbie'];
+const priceDefs=[['VIP','tunggu_1_minggu','Pengiriman Tunggu 1 Minggu'],['VIP','instan','Pengiriman Instan'],['MVP','instan','Pengiriman Instan'],['Rookie','tunggu_1_minggu','Pengiriman Tunggu 1 Minggu'],['Rookie','langsung','Pengiriman Langsung'],['Newbie','tunggu_1_minggu','Pengiriman Tunggu 1 Minggu'],['Newbie','langsung','Pengiriman Langsung']];
+function say(id,msg){$(id).textContent=msg}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function err(e){return e?.message||String(e||'Terjadi kesalahan')}
+function codeNorm(s){return String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
+function linkedAccount(raw){const n=codeNorm(raw);if(!n)return null;const ordered=[...accounts].sort((a,b)=>codeNorm(b.code).length-codeNorm(a.code).length);for(let i=0;i<n.length;i++){for(const account of ordered){const code=codeNorm(account.code);if(code&&n.startsWith(code,i)){const suffix=(n.slice(i+code.length).match(/^\d+/)||[''])[0];return {account,suffix}}}}return null}
+async function refreshStatus(){const {data:{session}}=await sb.auth.getSession();if(session){const {data:{user}}=await sb.auth.getUser();if(user?.app_metadata?.role==='admin'){currentUser=user;showAdmin(true)}else{await sb.auth.signOut();currentUser=null}}$('status').textContent='● Online'}
+async function publicSearch(){
+ const id=$('searchId').value.trim();currentSearch=id;$('publicResult').innerHTML='';say('publicMsg','');
+ if(!/^\d+$/.test(id)){say('publicMsg','Masukkan ID berupa angka saja.');return}
+ $('searchBtn').disabled=true;
+ try{
+  const {data:record,error:e}=await sb.from('id_records').select('id,tier,direct_available').eq('id',id).maybeSingle();if(e)throw e;
+  const r=record||{id,tier:'Newbie',direct_available:false};
+  let names=[];
+  if(r.tier!=='VIP'&&r.tier!=='MVP'){
+   const {data:links,error:le}=await sb.from('id_master_accounts').select('username_suffix,master_accounts(username)').eq('id',id);if(le)throw le;
+   names=(links||[]).map(x=>(x.master_accounts?.username||'')+(x.username_suffix||'')).filter(Boolean);
+  }
+  const {data:ps,error:pe}=await sb.from('delivery_prices').select('tier,delivery_type,price_idr');if(pe)throw pe;
+  const tier=r.tier||'Newbie';const getPrice=(t,d)=>ps.find(p=>p.tier===t&&p.delivery_type===d)?.price_idr;
+  const opts=[];const tungguTier=tier==='MVP'?'Rookie':tier;
+  const tunggu=getPrice(tungguTier,'tunggu_1_minggu');if(tunggu!=null)opts.push(['Pengiriman Tunggu 1 Minggu',tunggu]);
+  if(tier==='VIP'||tier==='MVP'){const p=getPrice(tier,'instan');if(p!=null)opts.push(['Pengiriman Instan',p])}
+  if((tier==='Rookie'||tier==='Newbie')&&r.direct_available){const p=getPrice(tier,'langsung');if(p!=null)opts.push(['Pengiriman Langsung',p])}
+  $('publicResult').innerHTML='<div class="tierbox"><div class="tier">'+esc(tier)+'</div><div class="rid">ID '+esc(id)+'</div></div>'+
+   ((tier==='VIP'||tier==='MVP')?'':'<div class="subhead">Akun Terhubung</div><div class="account-list">'+(names.length?names.map(n=>'<div class="account">'+esc(n)+'</div>').join(''):'<div class="account muted">Belum ada akun Kesiangantuk yang terhubung.</div>')+'</div>')+
+   '<div class="subhead">Bisa order</div><div class="delivery">'+(opts.length?opts.map(([label,p])=>'<button class="order-btn" data-delivery="'+esc(label)+'" data-price="'+p+'"><strong>BELI</strong><span>'+esc(label)+'</span><small>'+money(p).replace(/^Rp\s*/, 'Rp.')+'</small></button>').join(''):'<div class="muted">Belum ada pilihan pengiriman yang tersedia.</div>')+'</div>';
+  $('publicResult').querySelectorAll('[data-delivery]').forEach(b=>b.onclick=()=>orderConfirm(id,tier,b.dataset.delivery,Number(b.dataset.price)));
+ }catch(e){say('publicMsg','Gagal mengambil data: '+err(e))}finally{$('searchBtn').disabled=false}
+}
+async function orderConfirm(id,tier,delivery,price){
+ if(!confirm('Lanjut order?\n\n'+delivery+' · '+money(price)))return;
+ const popup=window.open('about:blank','_blank');
+ if(!popup){alert('Browser memblokir tab WhatsApp. Izinkan pop-up untuk melanjutkan order.');return}
+ try{
+  if(!waNumber){const {data,error}=await sb.from('public_contact_settings').select('setting_value').eq('setting_key','whatsapp_number').maybeSingle();if(error)throw error;waNumber=data?.setting_value||''}
+  const num=waNumber.replace(/\D/g,'');if(!num){popup.close();alert('Nomor WhatsApp admin belum diatur.');return}
+  const msg='Min mau order starlight\n\nID: '+id+'\nTier: '+tier+'\nPesanan: '+delivery+'\nHarga: '+money(price);
+  popup.location.href='https://wa.me/'+num+'?text='+encodeURIComponent(msg);
+ }catch(e){popup.close();alert('Tidak dapat membuka WhatsApp: '+err(e))}
+}
+function showAdmin(on){$('publicView').classList.toggle('hidden',on);$('adminLoginView').classList.add('hidden');$('adminView').classList.toggle('hidden',!on);if(on){$('adminWelcome').textContent=currentUser?.email||'';loadAdmin()}}
+async function login(){say('loginMsg','Memeriksa akun...');$('loginBtn').disabled=true;try{const {data,error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;if(data.user?.app_metadata?.role!=='admin'){await sb.auth.signOut();throw new Error('Akun ini tidak memiliki hak admin.')}currentUser=data.user;showAdmin(true)}catch(e){say('loginMsg',err(e))}finally{$('loginBtn').disabled=false}}
+async function logout(){await sb.auth.signOut();currentUser=null;showAdmin(false);$('adminView').classList.add('hidden');$('publicView').classList.remove('hidden');say('loginMsg','')}
+async function fetchAllRows(table,columns='*'){let out=[],start=0;while(true){const {data,error}=await sb.from(table).select(columns).range(start,start+999);if(error)throw error;out=out.concat(data||[]);if(!data||data.length<1000)break;start+=1000}return out}
+async function loadAdmin(){
+ try{
+  const [ids,rr,ar,pr,sr]=await Promise.all([
+   fetchAllRows('id_records','id,tier'),
+   sb.from('id_raw_entries').select('id',{count:'exact',head:true}),
+   sb.from('master_accounts').select('id,code,username,direct_stock').order('code'),
+   sb.from('delivery_prices').select('tier,delivery_type,price_idr'),
+   sb.from('app_settings').select('setting_value').eq('setting_key','whatsapp_number').maybeSingle()
+  ]);
+  for(const x of [rr,ar,pr,sr])if(x.error)throw x.error;
+  window.adminIds=ids||[];accounts=ar.data||[];prices=pr.data||[];waNumber=sr.data?.setting_value||'';
+  $('statIds').textContent=window.adminIds.length.toLocaleString('id-ID');$('statRaw').textContent=(rr.count||0).toLocaleString('id-ID');$('statAccounts').textContent=accounts.length;
+  renderTierColumns();renderAccounts();renderPrices();$('waNumber').value=waNumber;
+ }catch(e){alert('Gagal memuat panel admin: '+err(e))}
+}
+function renderTierColumns(){
+ const non=window.adminIds.filter(x=>x.tier!=='Newbie');$('tierColumns').innerHTML=tiers.slice(0,3).map(t=>'<div class="tiercol"><h3>'+t+'</h3>'+non.filter(x=>x.tier===t).map(x=>'<div class="tierid">'+esc(x.id)+'</div>').join('')+'</div>').join('');
+}
+function renderIdSearch(){
+ const q=$('adminIdSearch').value.trim();const list=window.adminIds.filter(x=>x.id.includes(q)).slice(0,40);
+ $('adminIdResult').innerHTML=list.length?list.map(x=>'<div class="item"><div class="itemtop"><strong>ID '+esc(x.id)+'</strong><span class="badge">'+esc(x.tier)+'</span></div><div class="row" style="margin-top:8px"><select class="field" data-tier="'+esc(x.id)+'">'+tiers.map(t=>'<option '+(t===x.tier?'selected':'')+'>'+t+'</option>').join('')+'</select><button class="primary" data-save-tier="'+esc(x.id)+'">Simpan</button><button class="danger" data-delete-id="'+esc(x.id)+'">Hapus</button></div></div>').join(''):'<div class="muted">ID tidak ditemukan.</div>';
+ $('adminIdResult').querySelectorAll('[data-save-tier]').forEach(b=>b.onclick=async()=>{const id=b.dataset.saveTier,tier=$('adminIdResult').querySelector('[data-tier="'+CSS.escape(id)+'"]').value;const {error}=await sb.from('id_records').update({tier,updated_at:new Date().toISOString()}).eq('id',id);if(error)alert(err(error));else{window.adminIds.find(x=>x.id===id).tier=tier;renderTierColumns();renderIdSearch()}});
+ $('adminIdResult').querySelectorAll('[data-delete-id]').forEach(b=>b.onclick=async()=>{if(!confirm('Hapus ID '+b.dataset.deleteId+' beserta data terkait?'))return;const {error}=await sb.from('id_records').delete().eq('id',b.dataset.deleteId);if(error)alert(err(error));else{window.adminIds=window.adminIds.filter(x=>x.id!==b.dataset.deleteId);renderTierColumns();renderIdSearch();$('statIds').textContent=window.adminIds.length}});
+}
+function renderAccounts(){
+ const q=$('accountSearch').value.trim().toLowerCase();const rows=accounts.filter(a=>(a.code+' '+a.username).toLowerCase().includes(q));
+ $('accountList').innerHTML=rows.map(a=>'<div class="item"><div class="itemtop"><strong>'+esc(a.code)+' · '+esc(a.username)+'</strong><span class="badge">Stok '+a.direct_stock+'</span></div><div class="actions"><button class="secondary" data-edit-acc="'+a.id+'">Edit</button><button class="danger" data-del-acc="'+a.id+'">Hapus</button></div></div>').join('')||'<div class="muted">Belum ada Master Akun.</div>';
+ $('accountList').querySelectorAll('[data-edit-acc]').forEach(b=>b.onclick=()=>{const a=accounts.find(x=>x.id===b.dataset.editAcc);$('accId').value=a.id;$('accCode').value=a.code;$('accName').value=a.username;$('accStock').value=a.direct_stock;$('saveAccount').textContent='Simpan Perubahan'});
+ $('accountList').querySelectorAll('[data-del-acc]').forEach(b=>b.onclick=async()=>{if(!confirm('Hapus Master Akun ini? Semua hubungan ID ke akun ini ikut terhapus.'))return;const {error}=await sb.from('master_accounts').delete().eq('id',b.dataset.delAcc);if(error)alert(err(error));else{await loadAdmin()}});
+}
+async function saveAccount(){
+ const id=$('accId').value,code=$('accCode').value.trim().toUpperCase(),username=$('accName').value.trim(),stock=Number($('accStock').value);
+ if(!code||!username||!Number.isInteger(stock)||stock<0){say('accountMsg','Isi kode, username, dan stok dengan benar.');return}
+ const payload={code,username,direct_stock:stock,updated_at:new Date().toISOString()};
+ const {error}=id?await sb.from('master_accounts').update(payload).eq('id',id):await sb.from('master_accounts').insert(payload);
+ if(error){say('accountMsg',err(error));return}
+ $('accId').value='';$('accCode').value='';$('accName').value='';$('accStock').value='0';$('saveAccount').textContent='Tambah Akun';say('accountMsg','Master Akun berhasil disimpan.');await loadAdmin();
+}
+function renderPrices(){
+ $('priceGrid').innerHTML=priceDefs.map(([t,d,label])=>{const p=prices.find(x=>x.tier===t&&x.delivery_type===d);return '<div class="priceitem"><label>'+t+' · '+label+'</label><input type="number" min="0" step="1000" data-price-tier="'+t+'" data-price-type="'+d+'" value="'+(p?.price_idr??'')+'" placeholder="Kosong = nonaktif"></div>'}).join('');
+}
+async function savePrices(){
+ const vals=[...$('priceGrid').querySelectorAll('[data-price-tier]')];for(const el of vals){const v=el.value.trim();const price_idr=v===''?null:Number(v);if(price_idr!==null&&(!Number.isInteger(price_idr)||price_idr<0)){say('priceMsg','Harga harus berupa angka rupiah yang valid.');return}
+  const {error}=await sb.from('delivery_prices').upsert({tier:el.dataset.priceTier,delivery_type:el.dataset.priceType,price_idr},{onConflict:'tier,delivery_type'});if(error){say('priceMsg',err(error));return}
+ }say('priceMsg','Harga berhasil disimpan.');await loadAdmin();
+}
+async function saveSettings(){const num=$('waNumber').value.replace(/\D/g,'');if(num.length<9){say('settingsMsg','Nomor WhatsApp belum valid.');return}const payload={setting_key:'whatsapp_number',setting_value:num,updated_at:new Date().toISOString()};const {error}=await sb.from('app_settings').upsert(payload,{onConflict:'setting_key'});if(error){say('settingsMsg',err(error));return}const {error:publicError}=await sb.from('public_contact_settings').upsert(payload,{onConflict:'setting_key'});say('settingsMsg',publicError?err(publicError):'Nomor WhatsApp berhasil disimpan.');if(!publicError)waNumber=num}
+function parseRaw(txt){
+ const out=[];let id=null;for(const line of txt.replace(/\r/g,'').split('\n')){let m=line.match(/^\s*id\s*[:：]\s*(.*?)\s*$/i);if(m){id=m[1].trim();continue}m=line.match(/^\s*dari\s*[:：]\s*(.*?)\s*$/i);if(m&&id&&m[1].trim())out.push({id,raw:m[1].trim()})}return out;
+}
+async function mergeRawEntries(rows){
+ const ids=new Set(rows.map(x=>x.id)),old=await fetchAllRows('id_raw_entries','id,entry_no,raw_value');
+ const seen=new Set(),next=new Map();
+ for(const r of old){if(!ids.has(r.id))continue;seen.add(JSON.stringify([r.id,r.raw_value]));next.set(r.id,Math.max(next.get(r.id)??-1,r.entry_no))}
+ const rawRows=[];
+ for(const x of rows){const key=JSON.stringify([x.id,x.raw]);if(seen.has(key))continue;seen.add(key);const n=(next.get(x.id)??-1)+1;next.set(x.id,n);rawRows.push({id:x.id,entry_no:n,raw_value:x.raw})}
+ for(let i=0;i<rawRows.length;i+=500){const {error}=await sb.from('id_raw_entries').upsert(rawRows.slice(i,i+500),{onConflict:'id,entry_no',ignoreDuplicates:true});if(error)throw error}
+ return rawRows.length;
+}
+async function ingest(entries){
+ const valid=entries.filter(x=>/^\d+$/.test(x.id)&&x.raw);if(!valid.length)throw new Error('Tidak ditemukan pasangan ID dan Dari yang valid.');
+ const uniqueIds=[...new Set(valid.map(x=>x.id))];
+ for(let i=0;i<uniqueIds.length;i+=400){const batch=uniqueIds.slice(i,i+400).map(id=>({id,tier:'Newbie'}));const {error}=await sb.from('id_records').upsert(batch,{onConflict:'id',ignoreDuplicates:true});if(error)throw error}
+ const rawAdded=await mergeRawEntries(valid.map(x=>({id:x.id,raw:x.raw})));
+ const relationSet=new Set(),relationRows=[];
+ for(const x of valid){for(const token of x.raw.split(/[,;\n]/)){const a=linkedAccount(token);if(a){const k=x.id+'|'+a.account.id+'|'+a.suffix;if(!relationSet.has(k)){relationSet.add(k);relationRows.push({id:x.id,master_account_id:a.account.id,username_suffix:a.suffix})}}}}
+ for(let i=0;i<relationRows.length;i+=500){const {error}=await sb.from('id_master_accounts').upsert(relationRows.slice(i,i+500),{onConflict:'id,master_account_id,username_suffix',ignoreDuplicates:true});if(error)throw error}
+ return{ids:uniqueIds.length,raw:rawAdded,links:relationRows.length}
+}
+async function processRaw(){const entries=parseRaw($('rawInput').value);if(!entries.length){say('rawMsg','Tidak ditemukan data dengan label Id dan Dari.');return}$('processRaw').disabled=true;say('rawMsg','Menyimpan data...');try{const r=await ingest(entries);say('rawMsg','Berhasil. '+r.ids+' ID diproses, '+r.raw+' entri mentah disimpan, '+r.links+' hubungan akun ditemukan.');await loadAdmin()}catch(e){say('rawMsg','Gagal: '+err(e))}finally{$('processRaw').disabled=false}}
+async function exportBackup(){
+ say('backupMsg','Menyiapkan backup...');try{
+  const tables=['id_records','master_accounts','id_master_accounts','id_raw_entries','delivery_prices','app_settings'];const data={};
+  for(const t of tables)data[t]=await fetchAllRows(t)
+  const blob=new Blob([JSON.stringify({app:'Kesiangantuk Database',version:2,exportedAt:new Date().toISOString(),data},null,2)],{type:'application/json'});const objectUrl=window.URL.createObjectURL(blob);const a=document.createElement('a');a.href=objectUrl;a.download='kesiangantuk-database-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>window.URL.revokeObjectURL(objectUrl),1000);say('backupMsg','Backup berhasil dibuat.')
+ }catch(e){say('backupMsg','Backup gagal: '+err(e))}
+}
+async function restoreBackup(file){
+ try{
+  const j=JSON.parse(await file.text()),d=j.data;
+  if(!d)throw new Error('Format backup tidak dikenali.');
+  if(Array.isArray(d)){
+   const entries=[];
+   for(const [id,raws] of Object.entries(d))if(/^\d+$/.test(id)&&Array.isArray(raws))for(const raw of raws)if(typeof raw==='string')entries.push({id,raw});
+   if(!entries.length)throw new Error('Backup lama tidak berisi data ID yang valid.');
+   if(!confirm('Backup lama akan DIGABUNG ke database. Data yang sudah ada tidak dihapus. Lanjutkan?'))return;
+   const r=await ingest(entries);say('backupMsg','Backup lama berhasil digabung: '+r.ids+' ID, '+r.raw+' data mentah.');return;
+  }
+  const tables=['id_records','id_raw_entries','master_accounts','id_master_accounts','delivery_prices','app_settings'];
+  for(const t of tables)if(!Array.isArray(d[t]))throw new Error('Backup tidak lengkap: bagian '+t+' tidak ditemukan.');
+  const idSet=new Set();
+  for(const x of d.id_records){
+   if(!x||typeof x.id!=='string'||!/^\d+$/.test(x.id)||!tiers.includes(x.tier))throw new Error('Ada data ID atau tier yang tidak valid. Tidak ada data yang diubah.');
+   if(idSet.has(x.id))throw new Error('Ada ID duplikat di file backup. Tidak ada data yang diubah.');
+   idSet.add(x.id);
+  }
+  const rawSeen=new Set();
+  for(const x of d.id_raw_entries){
+   if(!x||typeof x.id!=='string'||!/^\d+$/.test(x.id)||typeof x.raw_value!=='string'||!idSet.has(x.id))throw new Error('Data mentah tidak valid atau tidak memiliki ID pasangan. Tidak ada data yang diubah.');
+   const k=JSON.stringify([x.id,x.entry_no,x.raw_value]);if(rawSeen.has(k))throw new Error('Ada data mentah duplikat di file backup. Tidak ada data yang diubah.');rawSeen.add(k);
+  }
+  const accountIds=new Set(),accountCodes=new Set();
+  for(const a of d.master_accounts){
+   if(!a||typeof a.id!=='string'||typeof a.code!=='string'||!a.code.trim()||typeof a.username!=='string'||!a.username.trim()||!Number.isInteger(a.direct_stock??0)||(a.direct_stock??0)<0)throw new Error('Data Master Akun tidak valid. Tidak ada data yang diubah.');
+   if(accountIds.has(a.id)||accountCodes.has(a.code))throw new Error('Ada ID atau kode Master Akun duplikat. Tidak ada data yang diubah.');
+   accountIds.add(a.id);accountCodes.add(a.code);
+  }
+  const relSeen=new Set();
+  for(const x of d.id_master_accounts){
+   if(!x||!idSet.has(x.id)||!accountIds.has(x.master_account_id)||typeof (x.username_suffix??'')!=='string')throw new Error('Ada hubungan ID–Master Akun yang tidak cocok. Tidak ada data yang diubah.');
+   const k=JSON.stringify([x.id,x.master_account_id,x.username_suffix??'']);if(relSeen.has(k))throw new Error('Ada hubungan ID–Master Akun duplikat. Tidak ada data yang diubah.');relSeen.add(k);
+  }
+  const priceSeen=new Set();
+  for(const p of d.delivery_prices){
+   if(!p||!tiers.includes(p.tier)||!['tunggu_1_minggu','langsung','instan'].includes(p.delivery_type)||(p.price_idr!==null&&(!Number.isInteger(p.price_idr)||p.price_idr<0)))throw new Error('Ada harga pengiriman yang tidak valid. Tidak ada data yang diubah.');
+   const k=p.tier+'|'+p.delivery_type;if(priceSeen.has(k))throw new Error('Ada harga pengiriman duplikat. Tidak ada data yang diubah.');priceSeen.add(k);
+  }
+  for(const s of d.app_settings)if(!s||typeof s.setting_key!=='string'||typeof s.setting_value!=='string')throw new Error('Pengaturan di file backup tidak valid. Tidak ada data yang diubah.');
+  const summary='Isi backup yang akan digabung:\n'+d.id_records.length+' ID\n'+d.id_raw_entries.length+' data mentah\n'+d.master_accounts.length+' Master Akun\n'+d.id_master_accounts.length+' hubungan akun\n'+d.delivery_prices.length+' harga\n\nData lama tidak dihapus. ID yang sudah ada mempertahankan tier saat ini; data mentah digabung tanpa duplikat; Master Akun, harga, dan pengaturan dengan kunci sama akan diperbarui sesuai backup. Lanjutkan?';
+  if(!confirm(summary))return;
+  const ids=d.id_records.map(x=>({id:x.id,tier:x.tier}));
+  for(let i=0;i<ids.length;i+=400){const {error}=await sb.from('id_records').upsert(ids.slice(i,i+400),{onConflict:'id',ignoreDuplicates:true});if(error)throw error}
+  const entries=d.id_raw_entries.map(x=>({id:x.id,raw:x.raw_value}));
+  await mergeRawEntries(entries);
+  const oldAccountCodeById=new Map(d.master_accounts.map(a=>[a.id,a.code]));
+  for(const a of d.master_accounts){
+   const {error}=await sb.from('master_accounts').upsert({code:a.code,username:a.username,direct_stock:a.direct_stock??0},{onConflict:'code'});
+   if(error)throw error;
+  }
+  const currentAccounts=await fetchAllRows('master_accounts','id,code');
+  const currentAccountIdByCode=new Map(currentAccounts.map(a=>[a.code,a.id]));
+  const rels=[];
+  for(const x of d.id_master_accounts){
+   const oldCode=oldAccountCodeById.get(x.master_account_id);
+   const mappedId=oldCode?currentAccountIdByCode.get(oldCode):null;
+   if(!mappedId)throw new Error('Master Akun untuk salah satu hubungan ID tidak ditemukan setelah sinkronisasi.');
+   rels.push({id:x.id,master_account_id:mappedId,username_suffix:x.username_suffix||''});
+  }
+  for(let i=0;i<rels.length;i+=500){const {error}=await sb.from('id_master_accounts').upsert(rels.slice(i,i+500),{onConflict:'id,master_account_id,username_suffix',ignoreDuplicates:true});if(error)throw error}
+  for(const p of d.delivery_prices){const {error}=await sb.from('delivery_prices').upsert(p,{onConflict:'tier,delivery_type'});if(error)throw error}
+  for(const setting of d.app_settings){
+   const {error}=await sb.from('app_settings').upsert(setting,{onConflict:'setting_key'});if(error)throw error;
+   if(setting.setting_key==='whatsapp_number'){const {error:pe}=await sb.from('public_contact_settings').upsert(setting,{onConflict:'setting_key'});if(pe)throw pe}
+  }
+  say('backupMsg','Backup berhasil digabung. Data lama tidak dihapus.');await loadAdmin();
+ }catch(e){say('backupMsg','Restore gagal: '+err(e))}
+}
+function activateTab(name){document.querySelectorAll('.admin-tab').forEach(x=>x.classList.toggle('hidden',x.id!=='tab-'+name));document.querySelectorAll('#adminNav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===name));if(name==='tiers')renderIdSearch()}
+$('adminAccessBtn').onclick=()=>{if(currentUser){showAdmin(true);return}$('publicView').classList.add('hidden');$('adminLoginView').hidden=false;$('adminLoginView').setAttribute('aria-hidden','false');$('adminLoginView').classList.remove('hidden');$('email').focus()};$('backToSearch').onclick=()=>{$('adminLoginView').classList.add('hidden');$('adminLoginView').hidden=true;$('adminLoginView').setAttribute('aria-hidden','true');$('publicView').classList.remove('hidden')};$('searchBtn').onclick=publicSearch;$('searchId').addEventListener('keydown',e=>{if(e.key==='Enter')publicSearch()});$('loginBtn').onclick=login;$('logoutBtn').onclick=logout;
+$('adminNav').querySelectorAll('button').forEach(b=>b.onclick=()=>activateTab(b.dataset.tab));$('adminIdSearch').oninput=renderIdSearch;$('saveAccount').onclick=saveAccount;$('accountSearch').oninput=renderAccounts;$('savePrices').onclick=savePrices;$('saveSettings').onclick=saveSettings;$('processRaw').onclick=processRaw;$('clearRaw').onclick=()=>$('rawInput').value='';$('exportBtn').onclick=exportBackup;$('restoreBtn').onclick=()=>$('restoreFile').click();$('restoreFile').onchange=e=>{const f=e.target.files[0];if(f)restoreBackup(f);e.target.value=''};
+sb.auth.onAuthStateChange((_event,session)=>{if(!session&&currentUser){currentUser=null;showAdmin(false)}});
+try{await refreshStatus();}catch(e){$('status').textContent='● Offline';say('publicMsg','Koneksi ke database gagal. Periksa jaringan.')}
+</script>
+</body></html>
