@@ -137,9 +137,9 @@ function parseRaw(txt){
  const out=[];let id=null;for(const line of txt.replace(/\r/g,'').split('\n')){let m=line.match(/^\s*id\s*[:：]\s*(.*?)\s*$/i);if(m){id=m[1].trim();continue}m=line.match(/^\s*dari\s*[:：]\s*(.*?)\s*$/i);if(m&&id&&m[1].trim())out.push({id,raw:m[1].trim()})}return out;
 }
 async function mergeRawEntries(rows){
- const ids=[...new Set(rows.map(x=>x.id))],old=await fetchAllRows('id_raw_entries','id,entry_no,raw_value');
+ const ids=new Set(rows.map(x=>x.id)),old=await fetchAllRows('id_raw_entries','id,entry_no,raw_value');
  const seen=new Set(),next=new Map();
- for(const r of old){if(!ids.includes(r.id))continue;seen.add(JSON.stringify([r.id,r.raw_value]));next.set(r.id,Math.max(next.get(r.id)??-1,r.entry_no))}
+ for(const r of old){if(!ids.has(r.id))continue;seen.add(JSON.stringify([r.id,r.raw_value]));next.set(r.id,Math.max(next.get(r.id)??-1,r.entry_no))}
  const rawRows=[];
  for(const x of rows){const key=JSON.stringify([x.id,x.raw]);if(seen.has(key))continue;seen.add(key);const n=(next.get(x.id)??-1)+1;next.set(x.id,n);rawRows.push({id:x.id,entry_no:n,raw_value:x.raw})}
  for(let i=0;i<rawRows.length;i+=500){const {error}=await sb.from('id_raw_entries').upsert(rawRows.slice(i,i+500),{onConflict:'id,entry_no',ignoreDuplicates:true});if(error)throw error}
