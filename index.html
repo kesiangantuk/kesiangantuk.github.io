@@ -159,9 +159,9 @@ async function restoreBackup(file){
   const ids=d.id_records.filter(x=>/^\d+$/.test(x.id)).map(x=>({id:x.id,tier:tiers.includes(x.tier)?x.tier:'Newbie'}));for(let i=0;i<ids.length;i+=400){const {error}=await sb.from('id_records').upsert(ids.slice(i,i+400),{onConflict:'id',ignoreDuplicates:true});if(error)throw error}
   const entries=d.id_raw_entries.filter(x=>/^\d+$/.test(x.id)&&typeof x.raw_value==='string');for(let i=0;i<entries.length;i+=500){const {error}=await sb.from('id_raw_entries').upsert(entries.slice(i,i+500),{onConflict:'id,entry_no',ignoreDuplicates:true});if(error)throw error}
   if(Array.isArray(d.master_accounts))for(const a of d.master_accounts){const {error}=await sb.from('master_accounts').upsert({code:a.code,username:a.username,direct_stock:a.direct_stock||0},{onConflict:'code'});if(error)throw error}
-  if(Array.isArray(d.id_master_accounts))for(let i=0;i<d.id_master_accounts.length;i+=500){const {error}=await sb.from('id_master_accounts').upsert(d.id_master_accounts.slice(i,i+500),{onConflict:'id,master_account_id',ignoreDuplicates:true});if(error)throw error}
+  if(Array.isArray(d.id_master_accounts)){const rels=d.id_master_accounts.map(x=>({...x,username_suffix:x.username_suffix||''}));for(let i=0;i<rels.length;i+=500){const {error}=await sb.from('id_master_accounts').upsert(rels.slice(i,i+500),{onConflict:'id,master_account_id,username_suffix',ignoreDuplicates:true});if(error)throw error}}
   if(Array.isArray(d.delivery_prices))for(const p of d.delivery_prices){const {error}=await sb.from('delivery_prices').upsert(p,{onConflict:'tier,delivery_type'});if(error)throw error}
-  if(Array.isArray(d.app_settings))for(const s of d.app_settings){const {error}=await sb.from('app_settings').upsert(s,{onConflict:'setting_key'});if(error)throw error}
+  if(Array.isArray(d.app_settings))for(const s of d.app_settings){const {error}=await sb.from('app_settings').upsert(s,{onConflict:'setting_key'});if(error)throw error;if(s.setting_key==='whatsapp_number'){const {error:pe}=await sb.from('public_contact_settings').upsert(s,{onConflict:'setting_key'});if(pe)throw pe}}
   say('backupMsg','Backup berhasil digabung tanpa menghapus data yang sudah ada.');await loadAdmin()
  }catch(e){say('backupMsg','Restore gagal: '+err(e))}
 }
