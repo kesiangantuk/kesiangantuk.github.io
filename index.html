@@ -172,7 +172,7 @@ async function restoreBackup(file){
   if(!d)throw new Error('Format backup tidak dikenali.');
   if(Array.isArray(d)){
    const entries=[];
-   for(const [id,raws] of Object.entries(d))if(/^\\d+$/.test(id)&&Array.isArray(raws))for(const raw of raws)if(typeof raw==='string')entries.push({id,raw});
+   for(const [id,raws] of Object.entries(d))if(/^\d+$/.test(id)&&Array.isArray(raws))for(const raw of raws)if(typeof raw==='string')entries.push({id,raw});
    if(!entries.length)throw new Error('Backup lama tidak berisi data ID yang valid.');
    if(!confirm('Backup lama akan DIGABUNG ke database. Data yang sudah ada tidak dihapus. Lanjutkan?'))return;
    const r=await ingest(entries);say('backupMsg','Backup lama berhasil digabung: '+r.ids+' ID, '+r.raw+' data mentah.');return;
@@ -181,13 +181,13 @@ async function restoreBackup(file){
   for(const t of tables)if(!Array.isArray(d[t]))throw new Error('Backup tidak lengkap: bagian '+t+' tidak ditemukan.');
   const idSet=new Set();
   for(const x of d.id_records){
-   if(!x||typeof x.id!=='string'||!/^\\d+$/.test(x.id)||!tiers.includes(x.tier))throw new Error('Ada data ID atau tier yang tidak valid. Tidak ada data yang diubah.');
+   if(!x||typeof x.id!=='string'||!/^\d+$/.test(x.id)||!tiers.includes(x.tier))throw new Error('Ada data ID atau tier yang tidak valid. Tidak ada data yang diubah.');
    if(idSet.has(x.id))throw new Error('Ada ID duplikat di file backup. Tidak ada data yang diubah.');
    idSet.add(x.id);
   }
   const rawSeen=new Set();
   for(const x of d.id_raw_entries){
-   if(!x||typeof x.id!=='string'||!/^\\d+$/.test(x.id)||typeof x.raw_value!=='string'||!idSet.has(x.id))throw new Error('Data mentah tidak valid atau tidak memiliki ID pasangan. Tidak ada data yang diubah.');
+   if(!x||typeof x.id!=='string'||!/^\d+$/.test(x.id)||typeof x.raw_value!=='string'||!idSet.has(x.id))throw new Error('Data mentah tidak valid atau tidak memiliki ID pasangan. Tidak ada data yang diubah.');
    const k=JSON.stringify([x.id,x.entry_no,x.raw_value]);if(rawSeen.has(k))throw new Error('Ada data mentah duplikat di file backup. Tidak ada data yang diubah.');rawSeen.add(k);
   }
   const accountIds=new Set(),accountCodes=new Set();
@@ -207,7 +207,7 @@ async function restoreBackup(file){
    const k=p.tier+'|'+p.delivery_type;if(priceSeen.has(k))throw new Error('Ada harga pengiriman duplikat. Tidak ada data yang diubah.');priceSeen.add(k);
   }
   for(const s of d.app_settings)if(!s||typeof s.setting_key!=='string'||typeof s.setting_value!=='string')throw new Error('Pengaturan di file backup tidak valid. Tidak ada data yang diubah.');
-  const summary='Isi backup yang akan digabung:\\n'+d.id_records.length+' ID\\n'+d.id_raw_entries.length+' data mentah\\n'+d.master_accounts.length+' Master Akun\\n'+d.id_master_accounts.length+' hubungan akun\\n'+d.delivery_prices.length+' harga\\n\\nData lama tidak dihapus. ID yang sudah ada mempertahankan tier saat ini; data mentah digabung tanpa duplikat; Master Akun, harga, dan pengaturan dengan kunci sama akan diperbarui sesuai backup. Lanjutkan?';
+  const summary='Isi backup yang akan digabung:\n'+d.id_records.length+' ID\n'+d.id_raw_entries.length+' data mentah\n'+d.master_accounts.length+' Master Akun\n'+d.id_master_accounts.length+' hubungan akun\n'+d.delivery_prices.length+' harga\n\nData lama tidak dihapus. ID yang sudah ada mempertahankan tier saat ini; data mentah digabung tanpa duplikat; Master Akun, harga, dan pengaturan dengan kunci sama akan diperbarui sesuai backup. Lanjutkan?';
   if(!confirm(summary))return;
   const ids=d.id_records.map(x=>({id:x.id,tier:x.tier}));
   for(let i=0;i<ids.length;i+=400){const {error}=await sb.from('id_records').upsert(ids.slice(i,i+400),{onConflict:'id',ignoreDuplicates:true});if(error)throw error}
