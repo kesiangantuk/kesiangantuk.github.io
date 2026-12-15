@@ -48,7 +48,7 @@ function say(id,msg){$(id).textContent=msg}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function err(e){return e?.message||String(e||'Terjadi kesalahan')}
 function codeNorm(s){return String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
-function linkedAccount(raw){const n=codeNorm(raw);if(!n)return null;for(const m of n.matchAll(/(CBG|CBZ|GG)([0-9]*)/g)){const account=accounts.find(a=>a.code.toUpperCase()===m[1]);if(account)return {account,suffix:m[2]||''}}return null}
+function linkedAccount(raw){const n=codeNorm(raw);if(!n)return null;const ordered=[...accounts].sort((a,b)=>codeNorm(b.code).length-codeNorm(a.code).length);for(let i=0;i<n.length;i++){for(const account of ordered){const code=codeNorm(account.code);if(code&&n.startsWith(code,i)){const suffix=(n.slice(i+code.length).match(/^\\d+/)||[''])[0];return {account,suffix}}}}return null}
 async function refreshStatus(){const {data:{session}}=await sb.auth.getSession();if(session){const {data:{user}}=await sb.auth.getUser();if(user?.app_metadata?.role==='admin'){currentUser=user;showAdmin(true)}else{await sb.auth.signOut();currentUser=null}}$('status').textContent='● Online'}
 async function publicSearch(){
  const id=$('searchId').value.trim();currentSearch=id;$('publicResult').innerHTML='';say('publicMsg','');
@@ -136,18 +136,24 @@ async function saveSettings(){const num=$('waNumber').value.replace(/\D/g,'');if
 function parseRaw(txt){
  const out=[];let id=null;for(const line of txt.replace(/\r/g,'').split('\n')){let m=line.match(/^\s*id\s*[:：]\s*(.*?)\s*$/i);if(m){id=m[1].trim();continue}m=line.match(/^\s*dari\s*[:：]\s*(.*?)\s*$/i);if(m&&id&&m[1].trim())out.push({id,raw:m[1].trim()})}return out;
 }
+async function mergeRawEntries(rows){
+ const ids=[...new Set(rows.map(x=>x.id))],old=await fetchAllRows('id_raw_entries','id,entry_no,raw_value');
+ const seen=new Set(),next=new Map();
+ for(const r of old){if(!ids.includes(r.id))continue;seen.add(JSON.stringify([r.id,r.raw_value]));next.set(r.id,Math.max(next.get(r.id)??-1,r.entry_no))}
+ const rawRows=[];
+ for(const x of rows){const key=JSON.stringify([x.id,x.raw]);if(seen.has(key))continue;seen.add(key);const n=(next.get(x.id)??-1)+1;next.set(x.id,n);rawRows.push({id:x.id,entry_no:n,raw_value:x.raw})}
+ for(let i=0;i<rawRows.length;i+=500){const {error}=await sb.from('id_raw_entries').upsert(rawRows.slice(i,i+500),{onConflict:'id,entry_no',ignoreDuplicates:true});if(error)throw error}
+ return rawRows.length;
+}
 async function ingest(entries){
  const valid=entries.filter(x=>/^\d+$/.test(x.id)&&x.raw);if(!valid.length)throw new Error('Tidak ditemukan pasangan ID dan Dari yang valid.');
  const uniqueIds=[...new Set(valid.map(x=>x.id))];
  for(let i=0;i<uniqueIds.length;i+=400){const batch=uniqueIds.slice(i,i+400).map(id=>({id,tier:'Newbie'}));const {error}=await sb.from('id_records').upsert(batch,{onConflict:'id',ignoreDuplicates:true});if(error)throw error}
- const old=await fetchAllRows('id_raw_entries','id,entry_no');
- const next=new Map();for(const r of old.filter(x=>uniqueIds.includes(x.id)))next.set(r.id,Math.max(next.get(r.id)??-1,r.entry_no));
- const rawRows=valid.map(x=>{const n=(next.get(x.id)??-1)+1;next.set(x.id,n);return{id:x.id,entry_no:n,raw_value:x.raw}});
- for(let i=0;i<rawRows.length;i+=500){const {error}=await sb.from('id_raw_entries').upsert(rawRows.slice(i,i+500),{onConflict:'id,entry_no',ignoreDuplicates:true});if(error)throw error}
- const relationSet=new Set();const relationRows=[];
+ const rawAdded=await mergeRawEntries(valid.map(x=>({id:x.id,raw:x.raw})));
+ const relationSet=new Set(),relationRows=[];
  for(const x of valid){for(const token of x.raw.split(/[,;\n]/)){const a=linkedAccount(token);if(a){const k=x.id+'|'+a.account.id+'|'+a.suffix;if(!relationSet.has(k)){relationSet.add(k);relationRows.push({id:x.id,master_account_id:a.account.id,username_suffix:a.suffix})}}}}
  for(let i=0;i<relationRows.length;i+=500){const {error}=await sb.from('id_master_accounts').upsert(relationRows.slice(i,i+500),{onConflict:'id,master_account_id,username_suffix',ignoreDuplicates:true});if(error)throw error}
- return{ids:uniqueIds.length,raw:valid.length,links:relationRows.length}
+ return{ids:uniqueIds.length,raw:rawAdded,links:relationRows.length}
 }
 async function processRaw(){const entries=parseRaw($('rawInput').value);if(!entries.length){say('rawMsg','Tidak ditemukan data dengan label Id dan Dari.');return}$('processRaw').disabled=true;say('rawMsg','Menyimpan data...');try{const r=await ingest(entries);say('rawMsg','Berhasil. '+r.ids+' ID diproses, '+r.raw+' entri mentah disimpan, '+r.links+' hubungan akun ditemukan.');await loadAdmin()}catch(e){say('rawMsg','Gagal: '+err(e))}finally{$('processRaw').disabled=false}}
 async function exportBackup(){
@@ -161,7 +167,7 @@ async function restoreBackup(file){
  try{const j=JSON.parse(await file.text()),d=j.data;if(!d)throw new Error('Format backup tidak dikenali.');if(Array.isArray(d)){const entries=[];for(const [id,raws] of Object.entries(d))if(/^\d+$/.test(id)&&Array.isArray(raws))for(const raw of raws)if(typeof raw==='string')entries.push({id,raw});const r=await ingest(entries);say('backupMsg','Backup lama berhasil digabung: '+r.ids+' ID, '+r.raw+' data mentah.');return}
   if(!Array.isArray(d.id_records)||!Array.isArray(d.id_raw_entries))throw new Error('Backup tidak memiliki tabel ID dan data mentah.');
   const ids=d.id_records.filter(x=>/^\d+$/.test(x.id)).map(x=>({id:x.id,tier:tiers.includes(x.tier)?x.tier:'Newbie'}));for(let i=0;i<ids.length;i+=400){const {error}=await sb.from('id_records').upsert(ids.slice(i,i+400),{onConflict:'id',ignoreDuplicates:true});if(error)throw error}
-  const entries=d.id_raw_entries.filter(x=>/^\d+$/.test(x.id)&&typeof x.raw_value==='string');for(let i=0;i<entries.length;i+=500){const {error}=await sb.from('id_raw_entries').upsert(entries.slice(i,i+500),{onConflict:'id,entry_no',ignoreDuplicates:true});if(error)throw error}
+  const entries=d.id_raw_entries.filter(x=>/^\\d+$/.test(x.id)&&typeof x.raw_value==='string').map(x=>({id:x.id,raw:x.raw_value}));await mergeRawEntries(entries)
   if(Array.isArray(d.master_accounts))for(const a of d.master_accounts){const {error}=await sb.from('master_accounts').upsert({code:a.code,username:a.username,direct_stock:a.direct_stock||0},{onConflict:'code'});if(error)throw error}
   if(Array.isArray(d.id_master_accounts)){const rels=d.id_master_accounts.map(x=>({...x,username_suffix:x.username_suffix||''}));for(let i=0;i<rels.length;i+=500){const {error}=await sb.from('id_master_accounts').upsert(rels.slice(i,i+500),{onConflict:'id,master_account_id,username_suffix',ignoreDuplicates:true});if(error)throw error}}
   if(Array.isArray(d.delivery_prices))for(const p of d.delivery_prices){const {error}=await sb.from('delivery_prices').upsert(p,{onConflict:'tier,delivery_type'});if(error)throw error}
