@@ -47,7 +47,12 @@ function say(id,msg){$(id).textContent=msg}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function err(e){return e?.message||String(e||'Terjadi kesalahan')}
 function codeNorm(s){return String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
-function linkedAccount(raw){const n=codeNorm(raw);if(!n)return null;const candidates=[...n.matchAll(/(CBG|CBZ|GG)[0-9]*/g)].map(m=>m[0]);for(const token of candidates){const matches=accounts.filter(a=>token===a.code.toUpperCase()||new RegExp('^'+a.code.toUpperCase()+'[0-9]+
+function linkedAccount(raw){
+ const n=codeNorm(raw);if(!n)return null;
+ const tokens=[...n.matchAll(/(CBG|CBZ|GG)([0-9]*)/g)];
+ for(const match of tokens){const base=match[1],suffix=match[2]||'';const account=accounts.find(a=>a.code.toUpperCase()===base);if(account)return{account,suffix}}
+ return null
+}
 async function refreshStatus(){const {data:{session}}=await sb.auth.getSession();if(session){const {data:{user}}=await sb.auth.getUser();if(user?.app_metadata?.role==='admin'){currentUser=user;showAdmin(true)}else{await sb.auth.signOut();currentUser=null}}$('status').textContent='● Online'}
 async function publicSearch(){
  const id=$('searchId').value.trim();currentSearch=id;$('publicResult').innerHTML='';say('publicMsg','');
@@ -56,8 +61,8 @@ async function publicSearch(){
  try{
   const {data:r,error:e}=await sb.from('id_records').select('id,tier,direct_available').eq('id',id).maybeSingle();if(e)throw e;
   if(!r){say('publicMsg','ID tidak ditemukan. Periksa kembali ID yang kamu masukkan.');return}
-  const {data:links,error:le}=await sb.from('id_master_accounts').select('master_accounts(username)').eq('id',id);if(le)throw le;
-  const names=(links||[]).map(x=>x.master_accounts?.username).filter(Boolean);
+  const {data:links,error:le}=await sb.from('id_master_accounts').select('username_suffix,master_accounts(username)').eq('id',id);if(le)throw le;
+  const names=(links||[]).map(x=>(x.master_accounts?.username||'')+(x.username_suffix||'')).filter(Boolean);
   const {data:ps,error:pe}=await sb.from('delivery_prices').select('tier,delivery_type,price_idr');if(pe)throw pe;
   const tier=r.tier||'Newbie';const getPrice=(t,d)=>ps.find(p=>p.tier===t&&p.delivery_type===d)?.price_idr;
   const opts=[];const tungguTier=tier==='MVP'?'Rookie':tier;
@@ -141,8 +146,8 @@ async function ingest(entries){
  const rawRows=valid.map(x=>{const n=(next.get(x.id)??-1)+1;next.set(x.id,n);return{id:x.id,entry_no:n,raw_value:x.raw}});
  for(let i=0;i<rawRows.length;i+=500){const {error}=await sb.from('id_raw_entries').upsert(rawRows.slice(i,i+500),{onConflict:'id,entry_no',ignoreDuplicates:true});if(error)throw error}
  const relationSet=new Set();const relationRows=[];
- for(const x of valid){for(const token of x.raw.split(/[,;\n]/)){const a=linkedAccount(token);if(a){const k=x.id+'|'+a.id;if(!relationSet.has(k)){relationSet.add(k);relationRows.push({id:x.id,master_account_id:a.id})}}}}
- for(let i=0;i<relationRows.length;i+=500){const {error}=await sb.from('id_master_accounts').upsert(relationRows.slice(i,i+500),{onConflict:'id,master_account_id',ignoreDuplicates:true});if(error)throw error}
+ for(const x of valid){for(const token of x.raw.split(/[,;\n]/)){const a=linkedAccount(token);if(a){const k=x.id+'|'+a.account.id+'|'+a.suffix;if(!relationSet.has(k)){relationSet.add(k);relationRows.push({id:x.id,master_account_id:a.account.id,username_suffix:a.suffix})}}}}
+ for(let i=0;i<relationRows.length;i+=500){const {error}=await sb.from('id_master_accounts').upsert(relationRows.slice(i,i+500),{onConflict:'id,master_account_id,username_suffix',ignoreDuplicates:true});if(error)throw error}
  return{ids:uniqueIds.length,raw:valid.length,links:relationRows.length}
 }
 async function processRaw(){const entries=parseRaw($('rawInput').value);if(!entries.length){say('rawMsg','Tidak ditemukan data dengan label Id dan Dari.');return}$('processRaw').disabled=true;say('rawMsg','Menyimpan data...');try{const r=await ingest(entries);say('rawMsg','Berhasil. '+r.ids+' ID diproses, '+r.raw+' entri mentah disimpan, '+r.links+' hubungan akun ditemukan.');await loadAdmin()}catch(e){say('rawMsg','Gagal: '+err(e))}finally{$('processRaw').disabled=false}}
