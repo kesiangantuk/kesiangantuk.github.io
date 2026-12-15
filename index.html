@@ -42,7 +42,7 @@ const sb=createClient(URL,KEY);
 const $=id=>document.getElementById(id), money=n=>'Rp'+Number(n).toLocaleString('id-ID');
 let currentUser=null, currentSearch='', accounts=[], prices=[], waNumber='';
 const tiers=['VIP','MVP','Rookie','Newbie'];
-const priceDefs=[['VIP','tunggu','Pengiriman Tunggu 1 Minggu'],['VIP','instan','Pengiriman Instan'],['MVP','tunggu','Pengiriman Tunggu 1 Minggu'],['MVP','instan','Pengiriman Instan'],['Rookie','tunggu','Pengiriman Tunggu 1 Minggu'],['Rookie','langsung','Pengiriman Langsung'],['Newbie','tunggu','Pengiriman Tunggu 1 Minggu'],['Newbie','langsung','Pengiriman Langsung']];
+const priceDefs=[['VIP','tunggu_1_minggu','Pengiriman Tunggu 1 Minggu'],['VIP','instan','Pengiriman Instan'],['MVP','tunggu_1_minggu','Pengiriman Tunggu 1 Minggu'],['MVP','instan','Pengiriman Instan'],['Rookie','tunggu_1_minggu','Pengiriman Tunggu 1 Minggu'],['Rookie','langsung','Pengiriman Langsung'],['Newbie','tunggu_1_minggu','Pengiriman Tunggu 1 Minggu'],['Newbie','langsung','Pengiriman Langsung']];
 function say(id,msg){$(id).textContent=msg}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function err(e){return e?.message||String(e||'Terjadi kesalahan')}
@@ -61,7 +61,7 @@ async function publicSearch(){
   const {data:ps,error:pe}=await sb.from('delivery_prices').select('tier,delivery_type,price_idr');if(pe)throw pe;
   const tier=r.tier||'Newbie';const getPrice=(t,d)=>ps.find(p=>p.tier===t&&p.delivery_type===d)?.price_idr;
   const opts=[];const tungguTier=tier==='MVP'?'Rookie':tier;
-  const tunggu=getPrice(tungguTier,'tunggu');if(tunggu!=null)opts.push(['Pengiriman Tunggu 1 Minggu',tunggu]);
+  const tunggu=getPrice(tungguTier,'tunggu_1_minggu');if(tunggu!=null)opts.push(['Pengiriman Tunggu 1 Minggu',tunggu]);
   if(tier==='VIP'||tier==='MVP'){const p=getPrice(tier,'instan');if(p!=null)opts.push(['Pengiriman Instan',p])}
   if((tier==='Rookie'||tier==='Newbie')&&r.direct_available){const p=getPrice(tier,'langsung');if(p!=null)opts.push(['Pengiriman Langsung',p])}
   $('publicResult').innerHTML='<div class="tierbox"><div class="tier">'+esc(tier)+'</div><div class="rid">ID '+esc(id)+'</div></div>'+
