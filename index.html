@@ -42,7 +42,7 @@ const sb=createClient(URL,KEY);
 const $=id=>document.getElementById(id), money=n=>'Rp'+Number(n).toLocaleString('id-ID');
 let currentUser=null, currentSearch='', accounts=[], prices=[], waNumber='';
 const tiers=['VIP','MVP','Rookie','Newbie'];
-const priceDefs=[['VIP','tunggu_1_minggu','Pengiriman Tunggu 1 Minggu'],['VIP','instan','Pengiriman Instan'],['MVP','tunggu_1_minggu','Pengiriman Tunggu 1 Minggu'],['MVP','instan','Pengiriman Instan'],['Rookie','tunggu_1_minggu','Pengiriman Tunggu 1 Minggu'],['Rookie','langsung','Pengiriman Langsung'],['Newbie','tunggu_1_minggu','Pengiriman Tunggu 1 Minggu'],['Newbie','langsung','Pengiriman Langsung']];
+const priceDefs=[['VIP','tunggu_1_minggu','Pengiriman Tunggu 1 Minggu'],['VIP','instan','Pengiriman Instan'],['MVP','instan','Pengiriman Instan'],['Rookie','tunggu_1_minggu','Pengiriman Tunggu 1 Minggu'],['Rookie','langsung','Pengiriman Langsung'],['Newbie','tunggu_1_minggu','Pengiriman Tunggu 1 Minggu'],['Newbie','langsung','Pengiriman Langsung']];
 function say(id,msg){$(id).textContent=msg}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function err(e){return e?.message||String(e||'Terjadi kesalahan')}
@@ -136,8 +136,8 @@ async function ingest(entries){
  const valid=entries.filter(x=>/^\d+$/.test(x.id)&&x.raw);if(!valid.length)throw new Error('Tidak ditemukan pasangan ID dan Dari yang valid.');
  const uniqueIds=[...new Set(valid.map(x=>x.id))];
  for(let i=0;i<uniqueIds.length;i+=400){const batch=uniqueIds.slice(i,i+400).map(id=>({id,tier:'Newbie'}));const {error}=await sb.from('id_records').upsert(batch,{onConflict:'id',ignoreDuplicates:true});if(error)throw error}
- const {data:old,error:oe}=await sb.from('id_raw_entries').select('id,entry_no').in('id',uniqueIds);if(oe)throw oe;
- const next=new Map();for(const r of old||[])next.set(r.id,Math.max(next.get(r.id)??-1,r.entry_no));
+ const old=await fetchAllRows('id_raw_entries','id,entry_no');
+ const next=new Map();for(const r of old.filter(x=>uniqueIds.includes(x.id)))next.set(r.id,Math.max(next.get(r.id)??-1,r.entry_no));
  const rawRows=valid.map(x=>{const n=(next.get(x.id)??-1)+1;next.set(x.id,n);return{id:x.id,entry_no:n,raw_value:x.raw}});
  for(let i=0;i<rawRows.length;i+=500){const {error}=await sb.from('id_raw_entries').upsert(rawRows.slice(i,i+500),{onConflict:'id,entry_no',ignoreDuplicates:true});if(error)throw error}
  const relationSet=new Set();const relationRows=[];
