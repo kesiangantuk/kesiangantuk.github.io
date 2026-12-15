@@ -56,8 +56,8 @@ async function publicSearch(){
  try{
   const {data:r,error:e}=await sb.from('id_records').select('id,tier,direct_available').eq('id',id).maybeSingle();if(e)throw e;
   if(!r){say('publicMsg','ID tidak ditemukan. Periksa kembali ID yang kamu masukkan.');return}
-  const {data:links,error:le}=await sb.from('id_master_accounts').select('master_accounts(username)').eq('id',id);if(le)throw le;
-  const names=(links||[]).map(x=>x.master_accounts?.username).filter(Boolean);
+  const {data:links,error:le}=await sb.from('id_master_accounts').select('username_suffix,master_accounts(username)').eq('id',id);if(le)throw le;
+  const names=(links||[]).map(x=>(x.master_accounts?.username||'')+(x.username_suffix||'')).filter(Boolean);
   const {data:ps,error:pe}=await sb.from('delivery_prices').select('tier,delivery_type,price_idr');if(pe)throw pe;
   const tier=r.tier||'Newbie';const getPrice=(t,d)=>ps.find(p=>p.tier===t&&p.delivery_type===d)?.price_idr;
   const opts=[];const tungguTier=tier==='MVP'?'Rookie':tier;
@@ -81,17 +81,18 @@ async function orderConfirm(id,tier,delivery,price){
 function showAdmin(on){$('publicView').classList.toggle('hidden',on);$('adminView').classList.toggle('hidden',!on);$('loggedBox').classList.toggle('hidden',!on);$('loginBox').classList.toggle('hidden',on);if(on){$('adminEmail').textContent=currentUser?.email||'';$('adminWelcome').textContent=currentUser?.email||'';loadAdmin()}}
 async function login(){say('loginMsg','Memeriksa akun...');$('loginBtn').disabled=true;try{const {data,error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;if(data.user?.app_metadata?.role!=='admin'){await sb.auth.signOut();throw new Error('Akun ini tidak memiliki hak admin.')}currentUser=data.user;showAdmin(true)}catch(e){say('loginMsg',err(e))}finally{$('loginBtn').disabled=false}}
 async function logout(){await sb.auth.signOut();currentUser=null;showAdmin(false);$('adminView').classList.add('hidden');$('publicView').classList.remove('hidden');say('loginMsg','')}
+async function fetchAllRows(table,columns='*'){let out=[],start=0;while(true){const {data,error}=await sb.from(table).select(columns).range(start,start+999);if(error)throw error;out=out.concat(data||[]);if(!data||data.length<1000)break;start+=1000}return out}
 async function loadAdmin(){
  try{
-  const [ir,rr,ar,pr,sr]=await Promise.all([
-   sb.from('id_records').select('id,tier').order('id',{ascending:true}),
+  const [ids,rr,ar,pr,sr]=await Promise.all([
+   fetchAllRows('id_records','id,tier'),
    sb.from('id_raw_entries').select('id',{count:'exact',head:true}),
    sb.from('master_accounts').select('id,code,username,direct_stock').order('code'),
    sb.from('delivery_prices').select('tier,delivery_type,price_idr'),
    sb.from('app_settings').select('setting_value').eq('setting_key','whatsapp_number').maybeSingle()
   ]);
-  for(const x of [ir,rr,ar,pr,sr])if(x.error)throw x.error;
-  window.adminIds=ir.data||[];accounts=ar.data||[];prices=pr.data||[];waNumber=sr.data?.setting_value||'';
+  for(const x of [rr,ar,pr,sr])if(x.error)throw x.error;
+  window.adminIds=ids||[];accounts=ar.data||[];prices=pr.data||[];waNumber=sr.data?.setting_value||'';
   $('statIds').textContent=window.adminIds.length.toLocaleString('id-ID');$('statRaw').textContent=(rr.count||0).toLocaleString('id-ID');$('statAccounts').textContent=accounts.length;
   renderTierColumns();renderAccounts();renderPrices();$('waNumber').value=waNumber;
  }catch(e){alert('Gagal memuat panel admin: '+err(e))}
@@ -140,15 +141,15 @@ async function ingest(entries){
  const rawRows=valid.map(x=>{const n=(next.get(x.id)??-1)+1;next.set(x.id,n);return{id:x.id,entry_no:n,raw_value:x.raw}});
  for(let i=0;i<rawRows.length;i+=500){const {error}=await sb.from('id_raw_entries').upsert(rawRows.slice(i,i+500),{onConflict:'id,entry_no',ignoreDuplicates:true});if(error)throw error}
  const relationSet=new Set();const relationRows=[];
- for(const x of valid){for(const token of x.raw.split(/[,;\n]/)){const a=linkedAccount(token);if(a){const k=x.id+'|'+a.id;if(!relationSet.has(k)){relationSet.add(k);relationRows.push({id:x.id,master_account_id:a.id})}}}}
- for(let i=0;i<relationRows.length;i+=500){const {error}=await sb.from('id_master_accounts').upsert(relationRows.slice(i,i+500),{onConflict:'id,master_account_id',ignoreDuplicates:true});if(error)throw error}
+ for(const x of valid){for(const token of x.raw.split(/[,;\n]/)){const a=linkedAccount(token);if(a){const k=x.id+'|'+a.account.id+'|'+a.suffix;if(!relationSet.has(k)){relationSet.add(k);relationRows.push({id:x.id,master_account_id:a.account.id,username_suffix:a.suffix})}}}}
+ for(let i=0;i<relationRows.length;i+=500){const {error}=await sb.from('id_master_accounts').upsert(relationRows.slice(i,i+500),{onConflict:'id,master_account_id,username_suffix',ignoreDuplicates:true});if(error)throw error}
  return{ids:uniqueIds.length,raw:valid.length,links:relationRows.length}
 }
 async function processRaw(){const entries=parseRaw($('rawInput').value);if(!entries.length){say('rawMsg','Tidak ditemukan data dengan label Id dan Dari.');return}$('processRaw').disabled=true;say('rawMsg','Menyimpan data...');try{const r=await ingest(entries);say('rawMsg','Berhasil. '+r.ids+' ID diproses, '+r.raw+' entri mentah disimpan, '+r.links+' hubungan akun ditemukan.');await loadAdmin()}catch(e){say('rawMsg','Gagal: '+err(e))}finally{$('processRaw').disabled=false}}
 async function exportBackup(){
  say('backupMsg','Menyiapkan backup...');try{
   const tables=['id_records','master_accounts','id_master_accounts','id_raw_entries','delivery_prices','app_settings'];const data={};
-  for(const t of tables){const {data:rows,error}=await sb.from(t).select('*');if(error)throw error;data[t]=rows}
+  for(const t of tables)data[t]=await fetchAllRows(t)
   const blob=new Blob([JSON.stringify({app:'Kesiangantuk Database',version:2,exportedAt:new Date().toISOString(),data},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='kesiangantuk-database-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href);say('backupMsg','Backup berhasil dibuat.')
  }catch(e){say('backupMsg','Backup gagal: '+err(e))}
 }
