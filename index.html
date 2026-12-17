@@ -51,18 +51,22 @@ function codeNorm(s){return String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'')
 function linkedAccount(raw){const n=codeNorm(raw);if(!n)return null;const ordered=[...accounts].sort((a,b)=>codeNorm(b.code).length-codeNorm(a.code).length);for(let i=0;i<n.length;i++){for(const account of ordered){const code=codeNorm(account.code);if(code&&n.startsWith(code,i)){const suffix=(n.slice(i+code.length).match(/^\d+/)||[''])[0];return {account,suffix}}}}return null}
 async function refreshStatus(){const {data:{session}}=await sb.auth.getSession();if(session){const {data:{user}}=await sb.auth.getUser();if(user?.app_metadata?.role==='admin'){currentUser=user;showAdmin(true)}else{await sb.auth.signOut();currentUser=null}}$('status').textContent='● Online'}
 async function publicSearch(){
+ if($('searchBtn').disabled)return;
  const id=$('searchId').value.trim();currentSearch=id;$('publicResult').innerHTML='';say('publicMsg','');
  if(!/^\d+$/.test(id)){say('publicMsg','Masukkan ID berupa angka saja.');return}
- $('searchBtn').disabled=true;
+ const searchBtn=$('searchBtn'),oldLabel=searchBtn.textContent;
+ searchBtn.disabled=true;searchBtn.textContent='Mencari...';say('publicMsg','Mengambil data...');
  try{
-  const {data:record,error:e}=await sb.from('id_records').select('id,tier,direct_available').eq('id',id).maybeSingle();if(e)throw e;
-  const r=record||{id,tier:'Newbie',direct_available:false};
-  let names=[];
-  if(r.tier!=='VIP'&&r.tier!=='MVP'){
-   const {data:links,error:le}=await sb.from('id_master_accounts').select('username_suffix,master_accounts(username)').eq('id',id);if(le)throw le;
-   names=(links||[]).map(x=>(x.master_accounts?.username||'')+(x.username_suffix||'')).filter(Boolean);
-  }
-  const {data:ps,error:pe}=await sb.from('delivery_prices').select('tier,delivery_type,price_idr');if(pe)throw pe;
+  // Jalankan pembacaan independen secara bersamaan agar pencarian tidak menunggu request satu per satu.
+  const [recordRes,linksRes,pricesRes]=await Promise.all([
+   sb.from('id_records').select('id,tier,direct_available').eq('id',id).maybeSingle(),
+   sb.from('id_master_accounts').select('username_suffix,master_accounts(username)').eq('id',id),
+   sb.from('delivery_prices').select('tier,delivery_type,price_idr')
+  ]);
+  if(recordRes.error)throw recordRes.error;if(linksRes.error)throw linksRes.error;if(pricesRes.error)throw pricesRes.error;
+  const r=recordRes.data||{id,tier:'Newbie',direct_available:false};
+  const names=(r.tier==='VIP'||r.tier==='MVP')?[]:(linksRes.data||[]).map(x=>(x.master_accounts?.username||'')+(x.username_suffix||'')).filter(Boolean);
+  const ps=pricesRes.data||[];
   const tier=r.tier||'Newbie';const getPrice=(t,d)=>ps.find(p=>p.tier===t&&p.delivery_type===d)?.price_idr;
   const opts=[];const tungguTier=tier==='MVP'?'Rookie':tier;
   const tunggu=getPrice(tungguTier,'tunggu_1_minggu');if(tunggu!=null)opts.push(['Pengiriman Tunggu 1 Minggu',tunggu]);
@@ -72,7 +76,8 @@ async function publicSearch(){
    ((tier==='VIP'||tier==='MVP')?'':'<div class="subhead">Akun Terhubung</div><div class="account-list">'+(names.length?names.map(n=>'<div class="account">'+esc(n)+'</div>').join(''):'<div class="account muted">Belum ada akun Kesiangantuk yang terhubung.</div>')+'</div>')+
    '<div class="subhead">Bisa order</div><div class="delivery">'+(opts.length?opts.map(([label,p])=>'<button class="order-btn" data-delivery="'+esc(label)+'" data-price="'+p+'"><strong>BELI</strong><span>'+esc(label)+'</span><small>'+money(p).replace(/^Rp\s*/, 'Rp.')+'</small></button>').join(''):'<div class="muted">Belum ada pilihan pengiriman yang tersedia.</div>')+'</div>';
   $('publicResult').querySelectorAll('[data-delivery]').forEach(b=>b.onclick=()=>orderConfirm(id,tier,b.dataset.delivery,Number(b.dataset.price)));
- }catch(e){say('publicMsg','Gagal mengambil data: '+err(e))}finally{$('searchBtn').disabled=false}
+  say('publicMsg','');
+ }catch(e){say('publicMsg','Gagal mengambil data: '+err(e))}finally{searchBtn.disabled=false;searchBtn.textContent=oldLabel}
 }
 async function orderConfirm(id,tier,delivery,price){
  if(!confirm('Lanjut order?\n\n'+delivery+' · '+money(price)))return;
