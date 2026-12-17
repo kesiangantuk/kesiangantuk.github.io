@@ -64,7 +64,7 @@ items.sort((a,b)=>b.date.localeCompare(a.date));
  const params=new URLSearchParams(location.search),wanted=params.get("id");
  const current=items.find(x=>x.id===wanted)||items[0];
  const story=document.getElementById("story");
- if(!current){story.innerHTML='<p class="empty">Belum ada artikel.</p>';return}
+ if(!current){document.getElementById("archive").textContent="Belum ada arsip.";throw new Error("Data artikel kosong")}
  const pageUrl=location.origin+location.pathname+location.search;
  document.title=current.title+' — Berita Starlight Kesiangantuk';
  document.querySelector('meta[name="description"]').setAttribute('content',current.excerpt+' Baca berita Starlight MLBB dan order melalui Kesiangantuk.');
