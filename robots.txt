@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://kesiangantuk.github.io/sitemap.xml
