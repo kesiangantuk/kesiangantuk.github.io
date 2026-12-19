@@ -129,6 +129,9 @@ async function publicSearch(){
   $('publicResult').innerHTML='<div class="tierbox"><div class="tier">'+esc(tier)+'</div><div class="rid">ID '+esc(id)+'</div></div>'+
    ((tier==='VIP'||tier==='MVP')?'':'<div class="subhead">Akun Terhubung</div><div class="account-list">'+(names.length?names.map(n=>'<div class="account">'+esc(n)+'</div>').join(''):'<div class="account muted">Belum ada akun Kesiangantuk yang terhubung.</div>')+'</div>')+
    '<div class="subhead">Bisa order</div><div class="delivery '+(opts.length===1?'single':opts.length===2?'compact':'')+'">'+(opts.length?opts.map(([label,p])=>{const key=deliveryImageKey(tier,label,opts.length===1?'wide':'compact');const img=deliveryButtonImages[key];return img?'<button class="order-btn image-btn" style="--shine-mask:url('+esc(img)+')" data-delivery="'+esc(label)+'" data-price="'+p+'" aria-label="'+esc(label)+' · '+money(p)+'"><img class="delivery-button-image" src="'+esc(img)+'" alt="'+esc(label)+'"></button>':'<button class="order-btn" data-delivery="'+esc(label)+'" data-price="'+p+'"><strong>BELI</strong><span>'+esc(label)+'</span><small>'+money(p).replace(/^Rp\\s*/, 'Rp.')+'</small></button>'}).join(''):'<div class="muted">Belum ada pilihan pengiriman yang tersedia.</div>')+'</div>';;;
+  const premiumImg=deliveryButtonImages.delivery_button_premium_large;
+  const premiumHtml='<div class="subhead" style="margin-top:12px">Starlight Premium</div><div class="delivery single">'+(premiumImg?'<button class="order-btn image-btn" style="--shine-mask:url('+esc(premiumImg)+')" data-delivery="Starlight Premium · Pengiriman Tunggu 1 Minggu" data-price="85000" aria-label="Starlight Premium · Pengiriman Tunggu 1 Minggu · Rp85.000"><img class="delivery-button-image" src="'+esc(premiumImg)+'" alt="Starlight Premium — Pengiriman tunggu 1 minggu — Rp85.000"></button>':'<button class="order-btn" data-delivery="Starlight Premium · Pengiriman Tunggu 1 Minggu" data-price="85000"><strong>Starlight Premium</strong><span>Pengiriman Tunggu 1 Minggu</span><small>Rp85.000</small></button>')+'</div>';
+  $('publicResult').insertAdjacentHTML('beforeend',premiumHtml);
   $('publicResult').querySelectorAll('[data-delivery]').forEach(b=>b.onclick=()=>orderConfirm(id,tier,b.dataset.delivery,Number(b.dataset.price)));
   say('publicMsg','');
  }catch(e){say('publicMsg','Gagal mengambil data: '+err(e))}finally{searchBtn.disabled=false;searchBtn.textContent=oldLabel}
@@ -140,7 +143,7 @@ async function orderConfirm(id,tier,delivery,price){
  try{
   if(!waNumber){const {data,error}=await sb.from('public_contact_settings').select('setting_value').eq('setting_key','whatsapp_number').maybeSingle();if(error)throw error;waNumber=data?.setting_value||''}
   const num=waNumber.replace(/\D/g,'');if(!num){popup.close();alert('Nomor WhatsApp admin belum diatur.');return}
-  const msg='Min mau order starlight\n\nID: '+id+'\nTier: '+tier+'\nPesanan: '+delivery+'\nHarga: '+money(price);
+  const msg='Min mau order '+(delivery.startsWith('Starlight Premium')?'Starlight Premium':'starlight')+'\n\nID: '+id+'\nTier: '+tier+'\nPesanan: '+delivery+'\nHarga: '+money(price);
   popup.location.href='https://wa.me/'+num+'?text='+encodeURIComponent(msg);
  }catch(e){popup.close();alert('Tidak dapat membuka WhatsApp: '+err(e))}
 }
@@ -318,7 +321,8 @@ function renderDeliveryImageManager(){
  const host=$('deliveryImageManager');if(!host)return;
  const slots=[
   {key:'delivery_button_large',title:'Gambar Dasar Tombol Besar',dimensions:'1000 × 300 px',ratio:'10/3'},
-  {key:'delivery_button_small',title:'Gambar Dasar Tombol Kecil',dimensions:'450 × 300 px',ratio:'3/2'}
+  {key:'delivery_button_small',title:'Gambar Dasar Tombol Kecil',dimensions:'450 × 300 px',ratio:'3/2'},
+  {key:'delivery_button_premium_large',title:'Gambar Tombol Starlight Premium (Besar)',dimensions:'1000 × 300 px',ratio:'10/3'}
  ];
  host.innerHTML=slots.map(slot=>{
   const url=deliveryButtonImages[slot.key];
