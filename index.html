@@ -55,6 +55,11 @@ async function publicSearch(){
  if(!/^\d+$/.test(id)){say('publicMsg','Masukkan ID berupa angka saja.');return}
  $('searchBtn').disabled=true;
  try{
+  const {data:blacklisted,error:be}=await sb.from('blacklist_ids').select('id').eq('id',id).maybeSingle();if(be)throw be;
+  if(blacklisted){
+   $('publicResult').innerHTML='<section class="card" style="border:1px solid #edc4cb;background:#fff5f5;margin:0"><div style="font-size:18px;font-weight:900;color:#b34e5d;margin-bottom:12px">⚠️ ID BLACKLIST</div><div style="font-size:13px;font-weight:750;color:#704b5d;margin-bottom:8px">Kesalahan yang mungkin kamu lakukan</div><ul style="font-size:12px;line-height:1.7;color:#704b5d;margin:0;padding-left:20px"><li>Spam</li><li>Rating rendah dan ulasan buruk pada orderan di Itemku</li><li>Pembatalan orderan berulang</li></ul></section>';
+   return;
+  }
   const {data:record,error:e}=await sb.from('id_records').select('id,tier,direct_available').eq('id',id).maybeSingle();if(e)throw e;
   const r=record||{id,tier:'Newbie',direct_available:false};
   let names=[];
