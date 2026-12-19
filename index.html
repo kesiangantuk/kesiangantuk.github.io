@@ -71,8 +71,8 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;ma
 <div class="msg" id="headerMsg"></div>
 </div>
 <div class="divider" style="margin:18px 0"></div>
-<h2 class="title">Gambar Tombol BELI</h2>
-<p class="muted">Upload gambar tombol secara terpisah untuk tiap pengiriman. Setiap pengiriman punya ukuran lebar (1 pilihan) dan kecil (2 pilihan). Gambar akan dipakai utuh tanpa dibuat ulang.</p>
+<h2 class="title">Gambar Dasar Tombol Order</h2>
+<p class="muted">Cukup dua template untuk seluruh tombol order. Upload desain tombol besar (1000 × 300) dan tombol kecil (450 × 300). Harga dan keterangan pengiriman nantinya ditampilkan terpisah melalui kode, bukan disimpan di gambar.</p>
 <div id="deliveryImageManager" class="stack"></div>
 <div class="msg" id="deliveryImageMsg"></div>
 </section>
@@ -311,26 +311,22 @@ async function restoreBackup(file){
 }
 
 let deliveryButtonImages={};
-const deliveryImageDefs=[
- ['tunggu_vip','Tunggu 1 minggu · VIP'],
- ['tunggu_mvp_rookie','Tunggu 1 minggu · MVP / Rookie'],
- ['tunggu_newbie','Tunggu 1 minggu · Newbie'],
- ['langsung_rookie','Pengiriman langsung · Rookie'],
- ['langsung_newbie','Pengiriman langsung · Newbie'],
- ['instan_vip','Pengiriman instan · VIP'],
- ['instan_mvp','Pengiriman instan · MVP']
-];
 function deliveryImageKey(tier,label,size){
- const type=label.toLowerCase().includes('tunggu')?'tunggu':label.toLowerCase().includes('langsung')?'langsung':'instan';
- let mode='';
- if(type==='tunggu')mode=tier==='VIP'?'tunggu_vip':tier==='Newbie'?'tunggu_newbie':'tunggu_mvp_rookie';
- else if(type==='langsung')mode=tier==='Rookie'?'langsung_rookie':'langsung_newbie';
- else mode=tier==='VIP'?'instan_vip':'instan_mvp';
- return 'delivery_button_'+mode+'_'+size;
+ return size==='wide'?'delivery_button_large':'delivery_button_small';
 }
 function renderDeliveryImageManager(){
  const host=$('deliveryImageManager');if(!host)return;
- host.innerHTML=deliveryImageDefs.map(([type,label])=>'<div class="card" style="padding:12px;margin:0"><b>'+label+'</b><div class="grid2" style="margin-top:8px;gap:10px">'+['wide','compact'].map(size=>{const key='delivery_button_'+type+'_'+size,url=deliveryButtonImages[key],title=size==='wide'?'Ukuran lebar · 1 pilihan':'Ukuran kecil · 2 pilihan';return '<div class="stack"><label class="muted">'+title+'</label>'+(url?'<img src="'+esc(url)+'" alt="Preview '+label+'" style="width:100%;aspect-ratio:'+(size==='wide'?'5.2/1':'3.2/1')+';object-fit:contain;border-radius:8px;background:#fff">':'<div class="muted" style="padding:12px;border:1px dashed var(--line);border-radius:8px;text-align:center">Belum ada gambar</div>')+'<input class="field delivery-image-file" type="file" accept="image/webp,image/jpeg,image/png" data-key="'+key+'" style="font-size:12px"><button class="primary delivery-image-upload" type="button" data-key="'+key+'">Upload gambar</button>'+(url?'<button class="danger delivery-image-remove" type="button" data-key="'+key+'">Hapus gambar</button>':'')+'</div>'}).join('')+'</div></div>').join('');
+ const slots=[
+  {key:'delivery_button_large',title:'Gambar Dasar Tombol Besar',dimensions:'1000 × 300 px',ratio:'10/3'},
+  {key:'delivery_button_small',title:'Gambar Dasar Tombol Kecil',dimensions:'450 × 300 px',ratio:'3/2'}
+ ];
+ host.innerHTML=slots.map(slot=>{
+  const url=deliveryButtonImages[slot.key];
+  return '<div class="card" style="padding:12px;margin:0"><b>'+slot.title+'</b><div class="muted" style="margin:4px 0 9px">Ukuran desain: '+slot.dimensions+'</div>'+
+   (url?'<img src="'+esc(url)+'" alt="Preview '+slot.title+'" style="display:block;width:100%;aspect-ratio:'+slot.ratio+';object-fit:contain;border-radius:8px;background:repeating-conic-gradient(#f4edf1 0% 25%,#fff 0% 50%) 50% / 16px 16px">':'<div class="muted" style="padding:18px;border:1px dashed var(--line);border-radius:8px;text-align:center">Belum ada gambar dasar</div>')+
+   '<input class="field delivery-image-file" type="file" accept="image/webp,image/jpeg,image/png" data-key="'+slot.key+'" style="font-size:12px;margin-top:9px"><button class="primary delivery-image-upload" type="button" data-key="'+slot.key+'" style="width:100%;margin-top:7px">Upload gambar</button>'+
+   (url?'<button class="danger delivery-image-remove" type="button" data-key="'+slot.key+'" style="width:100%;margin-top:7px">Hapus gambar</button>':'')+'</div>';
+ }).join('');
 }
 async function loadDeliveryImageAdmin(){
  const {data,error}=await sb.from('public_contact_settings').select('setting_key,setting_value').like('setting_key','delivery_button_%');
