@@ -24,11 +24,12 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;ma
 
 <section id="adminView" class="hidden">
 <section class="card"><div class="adminhead"><div><h2>Panel Admin</h2><div class="muted" id="adminWelcome"></div></div><button class="secondary" id="logoutBtn">Keluar</button></div></section>
-<nav class="nav" id="adminNav"><button class="active" data-tab="overview">Ringkasan</button><button data-tab="input">Input Data</button><button data-tab="tiers">Tier ID</button><button data-tab="accounts">Master Akun</button><button data-tab="prices">Harga</button><button data-tab="settings">Pengaturan</button><button data-tab="backup">Backup</button></nav>
+<nav class="nav" id="adminNav"><button class="active" data-tab="overview">Ringkasan</button><button data-tab="input">Input Data</button><button data-tab="tiers">Tier ID</button><button data-tab="accounts">Master Akun</button><button data-tab="blacklist">Blacklist</button><button data-tab="prices">Harga</button><button data-tab="settings">Pengaturan</button><button data-tab="backup">Backup</button></nav>
 <section class="card admin-tab" id="tab-overview"><h2 class="title">Ringkasan Database</h2><div class="grid3"><div class="stat"><b id="statIds">0</b><span>Total ID</span></div><div class="stat"><b id="statRaw">0</b><span>Data mentah</span></div><div class="stat"><b id="statAccounts">0</b><span>Master Akun</span></div></div><div class="muted" style="margin-top:12px">Data tersimpan online di Supabase.</div></section>
 <section class="card admin-tab hidden" id="tab-input"><h2 class="title">Input Data Pesanan</h2><p class="muted">Tempel data mentah berisi label Id dan Dari. Data baru digabung ke database, data lama tidak diganti.</p><textarea id="rawInput" placeholder="Kontak : ...&#10;Order : ...&#10;Id : 132031839&#10;Nick : ...&#10;Status : ...&#10;Dari : CBG1"></textarea><div class="actions"><button class="primary" id="processRaw">Proses & Simpan</button><button class="secondary" id="clearRaw">Kosongkan</button></div><div class="msg" id="rawMsg"></div></section>
 <section class="card admin-tab hidden" id="tab-tiers"><h2 class="title">Cari & Atur Tier ID</h2><input class="field" id="adminIdSearch" inputmode="numeric" placeholder="Cari ID..."><div id="adminIdResult" class="tablelist"></div><h2 class="title" style="margin-top:20px">ID di Atas Newbie</h2><div class="grid3" id="tierColumns"></div></section>
 <section class="card admin-tab hidden" id="tab-accounts"><h2 class="title">Master Akun</h2><div class="stack"><input class="field" id="accCode" placeholder="Kode internal, contoh CBG"><input class="field" id="accName" placeholder="Username publik, contoh Kesiangantuk Star G"><div class="row"><input class="field" id="accStock" type="number" min="0" step="1" value="0" placeholder="Stok langsung"><button class="primary" id="saveAccount">Tambah Akun</button></div><input type="hidden" id="accId"><div class="msg" id="accountMsg"></div></div><input class="field" id="accountSearch" placeholder="Cari kode atau username..." style="margin-top:12px"><div class="tablelist" id="accountList"></div></section>
+<section class="card admin-tab hidden" id="tab-blacklist"><h2 class="title">Daftar ID Blacklist</h2><div class="stack"><input class="field" id="blacklistId" inputmode="numeric" placeholder="ID angka yang diblacklist"><input class="field" id="blacklistReason" placeholder="Catatan internal admin (opsional)"><button class="primary full" id="addBlacklist">Tambah ke Blacklist</button><div class="msg" id="blacklistMsg"></div></div><input class="field" id="blacklistSearch" inputmode="numeric" placeholder="Cari ID blacklist..." style="margin-top:12px"><div class="tablelist" id="blacklistList"></div></section>
 <section class="card admin-tab hidden" id="tab-prices"><h2 class="title">Harga Pengiriman</h2><div class="muted" style="margin-bottom:10px">Masukkan angka rupiah tanpa titik. Kosongkan untuk menyembunyikan opsi tersebut.</div><div class="pricegrid" id="priceGrid"></div><button class="primary full" id="savePrices" style="margin-top:12px">Simpan Harga</button><div class="msg" id="priceMsg"></div></section>
 <section class="card admin-tab hidden" id="tab-settings"><h2 class="title">Pengaturan WhatsApp</h2><label class="muted" for="waNumber">Nomor WhatsApp admin (format internasional, contoh 62812...)</label><input class="field" id="waNumber" inputmode="tel" placeholder="628xxxxxxxxxx" style="margin-top:8px"><button class="primary full" id="saveSettings" style="margin-top:10px">Simpan Nomor</button><div class="msg" id="settingsMsg"></div></section>
 <section class="card admin-tab hidden" id="tab-backup"><h2 class="title">Backup & Restore</h2><p class="muted">Backup berisi ID, tier, data mentah, hubungan Master Akun, harga, Master Akun, dan pengaturan.</p><div class="actions"><button class="primary" id="exportBtn">Unduh Backup</button><button class="secondary" id="restoreBtn">Restore JSON</button></div><input type="file" class="file" id="restoreFile" accept=".json,application/json"><div class="msg" id="backupMsg"></div></section>
@@ -41,7 +42,7 @@ const URL='https://alcosnvuwvojaqrwmmsr.supabase.co';
 const KEY='sb_publishable_Ol4U4VYQdksM5kjc9CLZWQ_Njd2vkt6';
 const sb=createClient(URL,KEY);
 const $=id=>document.getElementById(id), money=n=>'Rp'+Number(n).toLocaleString('id-ID');
-let currentUser=null, currentSearch='', accounts=[], prices=[], waNumber='';
+let currentUser=null, currentSearch='', accounts=[], prices=[], blacklist=[], waNumber='';
 const tiers=['VIP','MVP','Rookie','Newbie'];
 const priceDefs=[['VIP','tunggu_1_minggu','Pengiriman Tunggu 1 Minggu'],['VIP','instan','Pengiriman Instan'],['MVP','instan','Pengiriman Instan'],['Rookie','tunggu_1_minggu','Pengiriman Tunggu 1 Minggu'],['Rookie','langsung','Pengiriman Langsung'],['Newbie','tunggu_1_minggu','Pengiriman Tunggu 1 Minggu'],['Newbie','langsung','Pengiriman Langsung']];
 function say(id,msg){$(id).textContent=msg}
@@ -104,9 +105,9 @@ async function loadAdmin(){
    sb.from('app_settings').select('setting_value').eq('setting_key','whatsapp_number').maybeSingle()
   ]);
   for(const x of [rr,ar,pr,sr])if(x.error)throw x.error;
-  window.adminIds=ids||[];accounts=ar.data||[];prices=pr.data||[];waNumber=sr.data?.setting_value||'';
+  window.adminIds=ids||[];accounts=ar.data||[];prices=pr.data||[];blacklist=await fetchAllRows('blacklist_ids','id,reason,created_at');waNumber=sr.data?.setting_value||'';
   $('statIds').textContent=window.adminIds.length.toLocaleString('id-ID');$('statRaw').textContent=(rr.count||0).toLocaleString('id-ID');$('statAccounts').textContent=accounts.length;
-  renderTierColumns();renderAccounts();renderPrices();$('waNumber').value=waNumber;
+  renderTierColumns();renderAccounts();renderBlacklist();renderPrices();$('waNumber').value=waNumber;
  }catch(e){alert('Gagal memuat panel admin: '+err(e))}
 }
 function renderTierColumns(){
@@ -131,6 +132,20 @@ async function saveAccount(){
  const {error}=id?await sb.from('master_accounts').update(payload).eq('id',id):await sb.from('master_accounts').insert(payload);
  if(error){say('accountMsg',err(error));return}
  $('accId').value='';$('accCode').value='';$('accName').value='';$('accStock').value='0';$('saveAccount').textContent='Tambah Akun';say('accountMsg','Master Akun berhasil disimpan.');await loadAdmin();
+}
+function renderBlacklist(){
+ const q=$('blacklistSearch').value.trim();
+ const rows=blacklist.filter(x=>x.id.includes(q));
+ $('blacklistList').innerHTML=rows.length?rows.map(x=>'<div class="item"><div class="itemtop"><strong>ID '+esc(x.id)+'</strong><button class="danger" data-remove-blacklist="'+esc(x.id)+'">Hapus</button></div>'+(x.reason?'<small>Catatan: '+esc(x.reason)+'</small>':'')+'</div>').join(''):'<div class="muted">Belum ada ID blacklist.</div>';
+ $('blacklistList').querySelectorAll('[data-remove-blacklist]').forEach(b=>b.onclick=async()=>{const id=b.dataset.removeBlacklist;if(!confirm('Hapus ID '+id+' dari blacklist?'))return;const {error}=await sb.from('blacklist_ids').delete().eq('id',id);if(error){say('blacklistMsg',err(error));return}blacklist=blacklist.filter(x=>x.id!==id);renderBlacklist();say('blacklistMsg','ID berhasil dihapus dari blacklist.')});
+}
+async function addBlacklist(){
+ const id=$('blacklistId').value.trim(),reason=$('blacklistReason').value.trim();
+ if(!/^\\d+$/.test(id)){say('blacklistMsg','Masukkan ID berupa angka saja.');return}
+ const {error}=await sb.from('blacklist_ids').upsert({id,reason,updated_at:new Date().toISOString()},{onConflict:'id'});
+ if(error){say('blacklistMsg',err(error));return}
+ const existing=blacklist.find(x=>x.id===id);if(existing)existing.reason=reason;else blacklist.unshift({id,reason,created_at:new Date().toISOString()});
+ $('blacklistId').value='';$('blacklistReason').value='';renderBlacklist();say('blacklistMsg','ID berhasil ditambahkan ke blacklist.');
 }
 function renderPrices(){
  $('priceGrid').innerHTML=priceDefs.map(([t,d,label])=>{const p=prices.find(x=>x.tier===t&&x.delivery_type===d);return '<div class="priceitem"><label>'+t+' · '+label+'</label><input type="number" min="0" step="1000" data-price-tier="'+t+'" data-price-type="'+d+'" value="'+(p?.price_idr??'')+'" placeholder="Kosong = nonaktif"></div>'}).join('');
@@ -243,7 +258,7 @@ async function restoreBackup(file){
 }
 function activateTab(name){document.querySelectorAll('.admin-tab').forEach(x=>x.classList.toggle('hidden',x.id!=='tab-'+name));document.querySelectorAll('#adminNav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===name));if(name==='tiers')renderIdSearch()}
 $('adminAccessBtn').onclick=()=>{if(currentUser){showAdmin(true);return}$('publicView').classList.add('hidden');$('adminLoginView').hidden=false;$('adminLoginView').setAttribute('aria-hidden','false');$('adminLoginView').classList.remove('hidden');$('email').focus()};$('backToSearch').onclick=()=>{$('adminLoginView').classList.add('hidden');$('adminLoginView').hidden=true;$('adminLoginView').setAttribute('aria-hidden','true');$('publicView').classList.remove('hidden')};$('searchBtn').onclick=publicSearch;$('searchId').addEventListener('keydown',e=>{if(e.key==='Enter')publicSearch()});$('loginBtn').onclick=login;$('logoutBtn').onclick=logout;
-$('adminNav').querySelectorAll('button').forEach(b=>b.onclick=()=>activateTab(b.dataset.tab));$('adminIdSearch').oninput=renderIdSearch;$('saveAccount').onclick=saveAccount;$('accountSearch').oninput=renderAccounts;$('savePrices').onclick=savePrices;$('saveSettings').onclick=saveSettings;$('processRaw').onclick=processRaw;$('clearRaw').onclick=()=>$('rawInput').value='';$('exportBtn').onclick=exportBackup;$('restoreBtn').onclick=()=>$('restoreFile').click();$('restoreFile').onchange=e=>{const f=e.target.files[0];if(f)restoreBackup(f);e.target.value=''};
+$('adminNav').querySelectorAll('button').forEach(b=>b.onclick=()=>activateTab(b.dataset.tab));$('adminIdSearch').oninput=renderIdSearch;$('saveAccount').onclick=saveAccount;$('accountSearch').oninput=renderAccounts;$('addBlacklist').onclick=addBlacklist;$('blacklistSearch').oninput=renderBlacklist;$('savePrices').onclick=savePrices;$('saveSettings').onclick=saveSettings;$('processRaw').onclick=processRaw;$('clearRaw').onclick=()=>$('rawInput').value='';$('exportBtn').onclick=exportBackup;$('restoreBtn').onclick=()=>$('restoreFile').click();$('restoreFile').onchange=e=>{const f=e.target.files[0];if(f)restoreBackup(f);e.target.value=''};
 sb.auth.onAuthStateChange((_event,session)=>{if(!session&&currentUser){currentUser=null;showAdmin(false)}});
 try{await refreshStatus();}catch(e){$('status').textContent='● Offline';say('publicMsg','Koneksi ke database gagal. Periksa jaringan.')}
 </script>
