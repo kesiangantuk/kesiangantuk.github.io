@@ -194,7 +194,7 @@ function renderBlacklist(){
 }
 async function addBlacklist(){
  const id=$('blacklistId').value.trim(),reason=$('blacklistReason').value.trim();
- if(!/^\\d+$/.test(id)){say('blacklistMsg','Masukkan ID berupa angka saja.');return}
+ if(!/^\d+$/.test(id)){say('blacklistMsg','Masukkan ID berupa angka saja.');return}
  const {error}=await sb.from('blacklist_ids').upsert({id,reason,updated_at:new Date().toISOString()},{onConflict:'id'});
  if(error){say('blacklistMsg',err(error));return}
  const existing=blacklist.find(x=>x.id===id);if(existing)existing.reason=reason;else blacklist.unshift({id,reason,created_at:new Date().toISOString()});
