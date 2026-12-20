@@ -40,7 +40,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;ma
 <section class="card" id="starlightNewsCard">
 <h2 class="title"><span class="ico">✦</span>Berita Starlight</h2>
 <div id="starlightNewsPreview" class="starlight-preview">
-<a class="starlight-preview-item" href="./berita.html?id=2026-12-18-lukas-wildfang-reckoner">
+<a class="starlight-preview-item" href="./berita-2026-12-18-lukas-wildfang-reckoner.html">
 <img src="https://akmweb.youngjoygame.com/web/gms/image/1bea09e43f6b02845de97af863c53da5.webp" alt="Ilustrasi hero Lukas" loading="lazy">
 <span><b>Lukas “Wildfang Reckoner” Mengarah ke Starlight Januari 2027: Ini Detail Bocorannya</b><small>LEAK · 18 Desember 2026</small></span>
 </a>
@@ -442,5 +442,5 @@ sb.auth.onAuthStateChange((_event,session)=>{if(!session&&currentUser){currentUs
 await loadHeaderSetting();try{await refreshStatus();}catch(e){$('status').textContent='● Offline';say('publicMsg','Koneksi ke database gagal. Periksa jaringan.')}
 </script>
 <script>
-(async()=>{const box=document.getElementById('starlightNewsPreview');if(!box)return;try{const r=await fetch('./berita.json',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const items=await r.json();items.sort((a,b)=>b.date.localeCompare(a.date));const latest=items.slice(0,4);if(!latest.length)return;box.innerHTML=latest.map(x=>'<a class="starlight-preview-item" href="./berita.html?id='+encodeURIComponent(x.id)+'"><img src="'+String(x.thumbnail).replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'" alt="" loading="lazy"><span><b>'+String(x.title).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</b><small>'+String(x.status)+' · '+String(x.dateLabel)+'</small></span></a>').join('')}catch(e){console.warn('Berita Starlight:',e)}})();
+(async()=>{const box=document.getElementById('starlightNewsPreview');if(!box)return;try{const r=await fetch('./berita.json',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const items=await r.json();items.sort((a,b)=>b.date.localeCompare(a.date));const latest=items.slice(0,4);if(!latest.length)return;box.innerHTML=latest.map(x=>'<a class="starlight-preview-item" href="./berita-'+encodeURIComponent(x.id)+'.html"><img src="'+String(x.thumbnail).replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'" alt="" loading="lazy"><span><b>'+String(x.title).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</b><small>'+String(x.status)+' · '+String(x.dateLabel)+'</small></span></a>').join('')}catch(e){console.warn('Berita Starlight:',e)}})();
 </script></body></html>
