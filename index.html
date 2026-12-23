@@ -86,7 +86,20 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;ma
 <footer class="foot">since 2023</footer>
 </main>
 <script type="module">
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.89.0';
+let createClient;
+try {
+  ({ createClient } = await import('https://esm.sh/@supabase/supabase-js@2.89.0'));
+} catch (primaryError) {
+  console.warn('CDN utama Supabase gagal, mencoba CDN cadangan:', primaryError);
+  try {
+    ({ createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/+esm'));
+  } catch (fallbackError) {
+    console.error('Library Supabase gagal dimuat dari kedua CDN:', fallbackError);
+    const status = document.getElementById('status');
+    if (status) status.textContent = '● Gangguan pemuatan';
+    throw fallbackError;
+  }
+}
 const URL='https://vhzdkhtormajqvjdfprd.supabase.co';
 const KEY='sb_publishable_-BbAUEjJvt-W4nVzHe5QIg_vmZyVjzF';
 const sb=createClient(URL,KEY);
