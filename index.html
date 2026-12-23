@@ -105,7 +105,7 @@ async function loadHomeOrderButton(){
   if(imageRes.error)throw imageRes.error;if(priceRes.error)throw priceRes.error;
   const image=imageRes.data?.setting_value||'',price=Number(priceRes.data?.price_idr??40000),host=$('homeOrderSlot');
   host.innerHTML=image?'<button type="button" class="order-btn image-btn home-order-btn" style="--shine-mask:url('+esc(image)+')" aria-label="Order Newbie · Tunggu 1 Minggu · '+money(price)+'"><img class="delivery-button-image" src="'+esc(image)+'" alt="Order Newbie — Tunggu 1 Minggu"><span class="button-delivery-label">Tunggu 1 Minggu</span><span class="button-price-label">'+money(price)+'</span></button>':'<button type="button" class="order-btn home-order-btn"><strong>Order Newbie</strong><span>Tunggu 1 Minggu</span><small>'+money(price)+'</small></button>';
-  host.querySelector('button').onclick=()=>{const id=prompt('Masukkan ID game untuk melanjutkan order:');if(id===null)return;const clean=id.trim();if(!/^\\d+$/.test(clean)){alert('ID harus berupa angka.');return}orderConfirm(clean,'Newbie','Pengiriman Tunggu 1 Minggu',price)};
+  host.querySelector('button').onclick=()=>{const id=prompt('Masukkan ID game untuk melanjutkan order:');if(id===null)return;const clean=id.trim();if(!/^\d+$/.test(clean)){alert('ID harus berupa angka.');return}orderConfirm(clean,'Newbie','Pengiriman Tunggu 1 Minggu',price)};
  }catch(e){console.warn('Tombol order Newbie belum dapat dimuat:',e)}
 }
 async function publicSearch(){
