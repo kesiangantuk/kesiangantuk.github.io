@@ -143,7 +143,7 @@ async function publicSearch(){
    names=(links||[]).map(x=>(x.master_accounts?.username||'')+(x.username_suffix||'')).filter(Boolean);
   }
   const ps=pricesRes.data||[];
-  const tier=r.tier||'Newbie';const getPrice=(t,d)=>ps.find(p=>p.tier===t&&p.delivery_type===d)?.price_idr;
+  const getPrice=(t,d)=>ps.find(p=>p.tier===t&&p.delivery_type===d)?.price_idr;
   const opts=[];const tungguTier=tier==='MVP'?'Rookie':tier;
   const tunggu=getPrice(tungguTier,'tunggu_1_minggu');if(tunggu!=null)opts.push(['Pengiriman Tunggu 1 Minggu',tunggu]);
   if(tier==='VIP'||tier==='MVP'){const p=getPrice(tier,'instan');if(p!=null)opts.push(['Pengiriman Instan',p])}
