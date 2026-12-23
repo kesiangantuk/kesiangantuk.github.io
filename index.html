@@ -99,7 +99,7 @@ function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 function err(e){return e?.message||String(e||'Terjadi kesalahan')}
 function codeNorm(s){return String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
 function linkedAccount(raw){const n=codeNorm(raw);if(!n)return null;const ordered=[...accounts].sort((a,b)=>codeNorm(b.code).length-codeNorm(a.code).length);for(let i=0;i<n.length;i++){for(const account of ordered){const code=codeNorm(account.code);if(code&&n.startsWith(code,i)){const suffix=(n.slice(i+code.length).match(/^\d+/)||[''])[0];return {account,suffix}}}}return null}
-async function refreshStatus(){const {data:{session}}=await sb.auth.getSession();$('status').textContent='● Online';if(!session)return;try{const {data:{user}}=await sb.auth.getUser();if(user?.app_metadata?.role==='admin'){currentUser=user;showAdmin(true)}else{await sb.auth.signOut();currentUser=null}}catch(e){console.warn('Pemeriksaan sesi admin tertunda:',e)}}
+async function refreshStatus(){$('status').textContent='● Online';let session=null;try{const {data}=await sb.auth.getSession();session=data?.session||null}catch(e){console.warn('Sesi admin belum dapat diperiksa:',e);return}if(!session)return;try{const {data:{user}}=await sb.auth.getUser();if(user?.app_metadata?.role==='admin'){currentUser=user;showAdmin(true)}else{await sb.auth.signOut();currentUser=null}}catch(e){console.warn('Pemeriksaan sesi admin tertunda:',e)}}
 async function loadHomeOrderButton(){
  try{
   const [imageRes,priceRes]=await Promise.all([
