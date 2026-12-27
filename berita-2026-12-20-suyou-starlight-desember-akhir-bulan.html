@@ -38,14 +38,14 @@
  $('cancelArticleOrder').onclick=()=>confirmDialog.close();
  $('articleOrderForm').addEventListener('submit',e=>{
   e.preventDefault();const id=$('articleOrderId').value.trim(),server=$('articleOrderServer').value.trim();
-  if(!/^\\d+$/.test(id)||!/^\d+$/.test(server)){$('articleOrderError').textContent='ID dan server wajib diisi dengan angka saja.';return}
+  if(!/^\d+$/.test(id)||!/^\d+$/.test(server)){$('articleOrderError').textContent='ID dan server wajib diisi dengan angka saja.';return}
   order={id,server};$('articleOrderDetails').innerHTML='<b>ID:</b> '+id+'<br><b>Server:</b> '+server;
   $('articleConfirmError').textContent='';formDialog.close();confirmDialog.showModal();
  });
  $('submitArticleOrder').onclick=()=>{
   if(!order)return;const popup=window.open('about:blank','_blank');
   if(!popup){$('articleConfirmError').textContent='Browser memblokir tab WhatsApp. Izinkan pop-up untuk melanjutkan order.';return}
-  const message='Min mau order Starlight\\n\\nID: '+order.id+'\\nServer: '+order.server;
+  const message='Min mau order Starlight\n\nID: '+order.id+'\nServer: '+order.server;
   popup.location.href='https://wa.me/6282126425472?text='+encodeURIComponent(message);
   confirmDialog.close();order=null;
  };
