@@ -127,13 +127,13 @@ async function publicSearch(){
   }
   // Ambil data inti, harga, dan gambar tombol secara paralel.
   const [recordRes,pricesRes,imageRes]=await Promise.all([
-   sb.from('id_records').select('id,tier,direct_available').eq('id',id).maybeSingle(),
+   sb.from('id_records').select('id,tier').eq('id',id).maybeSingle(),
    sb.from('delivery_prices').select('tier,delivery_type,price_idr'),
    sb.from('public_contact_settings').select('setting_key,setting_value').like('setting_key','delivery_button_%')
   ]);
   if(recordRes.error)throw recordRes.error;if(pricesRes.error)throw pricesRes.error;if(imageRes.error)throw imageRes.error;
   deliveryButtonImages=Object.fromEntries((imageRes.data||[]).map(x=>[x.setting_key,x.setting_value]));
-  const r=recordRes.data||{id,tier:'Newbie',direct_available:false};
+  const r=recordRes.data||{id,tier:'Newbie'};
   const tier=r.tier||'Newbie';
   // VIP/MVP tidak memakai akun tertaut atau pemeriksaan stok.
   let names=[],stockAvailable=true,stockCheckError=false;
@@ -149,13 +149,14 @@ async function publicSearch(){
     else stockAvailable=(stockRows||[]).some(x=>Number(x.available_stock)>0);
    }
   }
-  const canOrder=tier==='VIP'||tier==='MVP'||(!stockCheckError&&stockAvailable);
+  // Stok tidak mengunci pilihan order lain; hanya menentukan Pengiriman Langsung.
+  const canOrder=true;
   const ps=pricesRes.data||[];
   const getPrice=(t,d)=>ps.find(p=>p.tier===t&&p.delivery_type===d)?.price_idr;
   const opts=[];const tungguTier=tier==='MVP'?'Rookie':tier;
   const tunggu=getPrice(tungguTier,'tunggu_1_minggu');if(tunggu!=null)opts.push(['Pengiriman Tunggu 1 Minggu',tunggu]);
   if(tier==='VIP'||tier==='MVP'){const p=getPrice(tier,'instan');if(p!=null)opts.push(['Pengiriman Instan',p])}
-  if((tier==='Rookie'||tier==='Newbie')&&r.direct_available){const p=getPrice(tier,'langsung');if(p!=null)opts.push(['Pengiriman Langsung',p])}
+  if((tier==='Rookie'||tier==='Newbie')&&!stockCheckError&&stockAvailable){const p=getPrice(tier,'langsung');if(p!=null)opts.push(['Pengiriman Langsung',p])}
   const orderMarkup=canOrder
    ? '<div class="delivery '+(opts.length===2?'three-large':opts.length===1?'two-large':'single')+'">'+(opts.length?opts.map(([label,p])=>{const key=deliveryImageKey(tier,label,'wide');const img=deliveryButtonImages[key];return img?'<button class="order-btn image-btn"  data-delivery="'+esc(label)+'" data-price="'+p+'" aria-label="'+esc(label)+' · '+money(p)+'"><img class="delivery-button-image" src="'+esc(img)+'" alt="'+esc(label)+'"><span class="button-delivery-label">'+esc(label.replace(/^Pengiriman\s+/i,'').replace(/^\w/,c=>c.toUpperCase()))+'</span><span class="button-price-label">'+money(p)+'</span></button>':'<button class="order-btn" data-delivery="'+esc(label)+'" data-price="'+p+'"><strong>BELI</strong><span>'+esc(label.replace(/^Pengiriman\s+/i,''))+'</span><small>'+money(p).replace(/^Rp\s*/, 'Rp.')+'</small></button>'}).join(''):'<div class="muted">Belum ada pilihan pengiriman yang tersedia.</div>')+
     (deliveryButtonImages.delivery_button_premium_large?'<button class="order-btn image-btn premium-order-btn"  data-delivery="Starlight Premium · Pengiriman Tunggu 1 Minggu" data-price="85000" aria-label="Starlight Premium · Pengiriman Tunggu 1 Minggu · Rp85.000"><img class="delivery-button-image" src="'+esc(deliveryButtonImages.delivery_button_premium_large)+'" alt="Starlight Premium — Tunggu 1 minggu — Rp85.000"><span class="premium-delivery-label">Tunggu 1 minggu</span><span class="button-price-label">Rp85.000</span></button>':'<button class="order-btn premium-order-btn" data-delivery="Starlight Premium · Pengiriman Tunggu 1 Minggu" data-price="85000"><strong>Starlight Premium</strong><span>Tunggu 1 Minggu</span><small>Rp85.000</small></button>')+'</div>'
