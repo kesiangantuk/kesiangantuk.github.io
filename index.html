@@ -118,8 +118,8 @@ async function publicSearch({silent=false}={}){
  const id=$('searchId').value.trim();
  if(silent){if(!currentSearch||id!==currentSearch)return}
  else{currentSearch=id;$('publicResult').innerHTML='';$('homeOrderCard').classList.add('hidden');say('publicMsg','')}
- publicSearchRunning=true;
  if(!/^\d+$/.test(id)){say('publicMsg','Masukkan ID berupa angka saja.');return}
+ publicSearchRunning=true;
  const searchBtn=$('searchBtn'),oldLabel=searchBtn.textContent;
  searchBtn.disabled=true;searchBtn.textContent='Mencari...';say('publicMsg','Mengambil data...');
  try{
