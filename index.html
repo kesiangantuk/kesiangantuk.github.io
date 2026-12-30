@@ -112,9 +112,13 @@ async function loadHomeOrderButton(){
   host.querySelector('button').onclick=()=>{$('homeOrderForm').dataset.price=String(price);$('homeOrderError').textContent='';$('homeOrderId').value='';$('homeOrderServer').value='';$('homeOrderDialog').showModal()};$('homeOrderCard').classList.remove('hidden');
  }catch(e){console.warn('Tombol order Newbie belum dapat dimuat:',e)}
 }
-async function publicSearch(){
- if($('searchBtn').disabled)return;
- const id=$('searchId').value.trim();currentSearch=id;$('publicResult').innerHTML='';say('publicMsg','');
+let publicSearchRunning=false;
+async function publicSearch({silent=false}={}){
+ if(publicSearchRunning||$('searchBtn').disabled)return;
+ const id=$('searchId').value.trim();
+ if(silent){if(!currentSearch||id!==currentSearch)return}
+ else{currentSearch=id;$('publicResult').innerHTML='';$('homeOrderCard').classList.add('hidden');say('publicMsg','')}
+ publicSearchRunning=true;
  if(!/^\d+$/.test(id)){say('publicMsg','Masukkan ID berupa angka saja.');return}
  const searchBtn=$('searchBtn'),oldLabel=searchBtn.textContent;
  searchBtn.disabled=true;searchBtn.textContent='Mencari...';say('publicMsg','Mengambil data...');
@@ -168,7 +172,7 @@ async function publicSearch(){
     const delivery=b.dataset.delivery,price=Number(b.dataset.price);
     if(delivery!=='Pengiriman Langsung'){orderConfirm(id,tier,delivery,price);return}
     b.disabled=true;
-    await publicSearch();
+    await publicSearch({silent:true});
     const stillAvailable=[...$('publicResult').querySelectorAll('[data-delivery]')].some(x=>x.dataset.delivery==='Pengiriman Langsung');
     if(stillAvailable)orderConfirm(id,tier,delivery,price);
     else say('publicMsg','Stok Pengiriman Langsung sudah berubah. Data terbaru sudah dimuat; silakan periksa pilihan pengiriman.');
@@ -177,7 +181,7 @@ async function publicSearch(){
    $('closeTierInfo').onclick=()=>$('tierInfoDialog').close();
    $('tierInfoDialog').onclick=e=>{if(e.target===$('tierInfoDialog'))$('tierInfoDialog').close()};
   say('publicMsg','');
- }catch(e){say('publicMsg','Gagal mengambil data: '+err(e))}finally{searchBtn.disabled=false;searchBtn.textContent=oldLabel}
+ }catch(e){say('publicMsg','Gagal mengambil data: '+err(e))}finally{searchBtn.disabled=false;searchBtn.textContent=oldLabel;publicSearchRunning=false}
 }
 let pendingOrder=null;
 function orderConfirm(id,tier,delivery,price,server=''){
@@ -503,14 +507,19 @@ $('headerImageFile').onchange=()=>{const f=$('headerImageFile').files?.[0];if(!f
 $('uploadHeaderBtn').onclick=uploadHeader;$('removeHeaderBtn').onclick=removeHeader;$('deliveryImageManager').addEventListener('click',e=>{const up=e.target.closest('.delivery-image-upload'),rm=e.target.closest('.delivery-image-remove');if(up)uploadDeliveryButtonImage(up.dataset.key);if(rm)removeDeliveryButtonImage(rm.dataset.key)});$('adminIdSearch').oninput=renderIdSearch;$('addBlacklist').onclick=addBlacklist;$('blacklistSearch').oninput=renderBlacklist;$('saveAccount').onclick=saveAccount;$('accountSearch').oninput=renderAccounts;$('savePrices').onclick=savePrices;$('saveSettings').onclick=saveSettings;$('processRaw').onclick=processRaw;$('clearRaw').onclick=()=>$('rawInput').value='';$('exportBtn').onclick=exportBackup;$('restoreBtn').onclick=()=>$('restoreFile').click();$('restoreFile').onchange=e=>{const f=e.target.files[0];if(f)restoreBackup(f);e.target.value=''};
 sb.auth.onAuthStateChange((_event,session)=>{if(!session&&currentUser){currentUser=null;showAdmin(false)}});
 let scrollPauseTimer;window.addEventListener('scroll',()=>{document.body.classList.add('is-scrolling');clearTimeout(scrollPauseTimer);scrollPauseTimer=setTimeout(()=>document.body.classList.remove('is-scrolling'),180)},{passive:true});
-let lastPublicRefresh=0;
-async function refreshPublicData(){
- if(!currentSearch||$('searchId').value.trim()!==currentSearch)return;
- const now=Date.now();if(now-lastPublicRefresh<1200)return;lastPublicRefresh=now;
- await publicSearch();
+let lastPublicRefresh=0,publicRefreshTimer=null;
+function refreshPublicData(){
+ if(!currentSearch||$('searchId').value.trim()!==currentSearch||document.hidden)return;
+ if(document.querySelector('dialog[open]'))return;
+ clearTimeout(publicRefreshTimer);
+ publicRefreshTimer=setTimeout(async()=>{
+  if(publicSearchRunning){refreshPublicData();return}
+  const now=Date.now();if(now-lastPublicRefresh<1500)return;lastPublicRefresh=now;
+  await publicSearch({silent:true});
+ },250);
 }
-window.addEventListener('pageshow',()=>refreshPublicData());
-window.addEventListener('focus',()=>refreshPublicData());
+window.addEventListener('pageshow',refreshPublicData);
+window.addEventListener('focus',refreshPublicData);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshPublicData()});
 loadHomeOrderButton();loadHeaderSetting();refreshStatus().catch(e=>{console.warn('Status koneksi belum dapat diperiksa:',e);$('status').textContent='● Offline'})
 </script>
