@@ -145,7 +145,7 @@ async function publicSearch({silent=false}={}){
    const {data:links,error:linksError}=await sb.from('id_master_accounts').select('master_account_id,username_suffix,master_accounts(id,username,code)').eq('id',id);
    if(linksError)throw linksError;
    names=(links||[]).map(x=>(x.master_accounts?.username||'')+(x.username_suffix||'')).filter(Boolean);
-   const accountIds=[...new Set((links||[]).filter(x=>String(x.master_accounts?.code||'').toUpperCase().replace(/[^A-Z0-9]/g,'')==='CBU').map(x=>x.master_account_id||x.master_accounts?.id).filter(Boolean))];
+   const accountIds=[...new Set((links||[]).map(x=>x.master_account_id||x.master_accounts?.id).filter(Boolean))];
    stockAvailable=false;
    if(accountIds.length){
     const {data:stockRows,error:stockError}=await sb.from('master_account_stock').select('master_account_id,available_stock').in('master_account_id',accountIds);
