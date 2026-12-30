@@ -89,15 +89,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;ma
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.89.0';
 const URL='https://vhzdkhtormajqvjdfprd.supabase.co';
 const KEY='sb_publishable_-BbAUEjJvt-W4nVzHe5QIg_vmZyVjzF';
-const sb=createClient(URL,KEY,{global:{fetch:(input,init={})=>{
- const rawUrl=typeof input==='string'?input:input.url;
- let target=input;
- if(rawUrl.startsWith(URL+'/rest/v1/')){
-  const freshUrl=new URL(rawUrl);freshUrl.searchParams.set('_fresh',String(Date.now()));
-  target=typeof input==='string'?freshUrl.toString():new Request(freshUrl.toString(),input);
- }
- return fetch(target,{...init,cache:'no-store'});
-}}});
+const sb=createClient(URL,KEY,{global:{fetch:(input,init={})=>fetch(input,{...init,cache:'no-store'})}});
 const $=id=>document.getElementById(id), money=n=>'Rp'+Number(n).toLocaleString('id-ID');
 let currentUser=null, currentSearch='', accounts=[], prices=[], blacklist=[], waNumber='';
 const tiers=['VIP','MVP','Rookie','Newbie'];
