@@ -144,7 +144,13 @@ async function publicSearch({silent=false}={}){
   if(tier!=='VIP'&&tier!=='MVP'){
    const {data:links,error:linksError}=await sb.from('id_master_accounts').select('master_account_id,master_accounts(id,username,code)').eq('id',id);
    if(linksError)throw linksError;
-   names=[...new Set((links||[]).map(x=>x.master_accounts?.username||'').filter(Boolean))];
+   const accountPriority=['GA','CBA','CBA1','CBA2','GA1'];
+   const orderedLinks=[...(links||[])].sort((a,b)=>{
+    const ac=String(a.master_accounts?.code||'').toUpperCase(),bc=String(b.master_accounts?.code||'').toUpperCase();
+    const ai=accountPriority.indexOf(ac),bi=accountPriority.indexOf(bc);
+    return (ai<0?accountPriority.length:ai)-(bi<0?accountPriority.length:bi)||ac.localeCompare(bc);
+   });
+   names=orderedLinks.map(x=>x.master_accounts?.username||'').filter(Boolean);
    const accountIds=[...new Set((links||[]).map(x=>x.master_account_id||x.master_accounts?.id).filter(Boolean))];
    stockAvailable=false;
    if(accountIds.length){
