@@ -241,11 +241,33 @@ async function loadAdmin(){
 function renderTierColumns(){
  const non=window.adminIds.filter(x=>x.tier!=='Newbie');$('tierColumns').innerHTML=tiers.slice(0,3).map(t=>'<div class="tiercol"><h3>'+t+'</h3>'+non.filter(x=>x.tier===t).map(x=>'<div class="tierid">'+esc(x.id)+'</div>').join('')+'</div>').join('');
 }
-function renderIdSearch(){
- const q=$('adminIdSearch').value.trim();const list=window.adminIds.filter(x=>x.id.includes(q)).slice(0,40);
- $('adminIdResult').innerHTML=list.length?list.map(x=>'<div class="item"><div class="itemtop"><strong>ID '+esc(x.id)+'</strong><span class="badge">'+esc(x.tier)+'</span></div><div class="row" style="margin-top:8px"><select class="field" data-tier="'+esc(x.id)+'">'+tiers.map(t=>'<option '+(t===x.tier?'selected':'')+'>'+t+'</option>').join('')+'</select><button class="primary" data-save-tier="'+esc(x.id)+'">Simpan</button><button class="danger" data-delete-id="'+esc(x.id)+'">Hapus</button></div></div>').join(''):'<div class="muted">ID tidak ditemukan.</div>';
+let tierSearchRequest=0;
+async function renderIdSearch(){
+ const request=++tierSearchRequest;
+ const q=$('adminIdSearch').value.trim();
+ const list=window.adminIds.filter(x=>x.id.includes(q)).slice(0,40);
+ if(!list.length){$('adminIdResult').innerHTML='<div class="muted">ID tidak ditemukan.</div>';return}
+ $('adminIdResult').innerHTML=list.map(x=>'<div class="item" data-admin-id="'+esc(x.id)+'"><div class="itemtop"><strong>ID '+esc(x.id)+'</strong><span class="badge">'+esc(x.tier)+'</span></div><div class="row" style="margin-top:8px"><select class="field" data-tier="'+esc(x.id)+'">'+tiers.map(t=>'<option '+(t===x.tier?'selected':'')+'>'+t+'</option>').join('')+'</select><button class="primary" data-save-tier="'+esc(x.id)+'">Simpan Tier</button><button class="danger" data-delete-id="'+esc(x.id)+'">Hapus</button></div><div class="subhead">Akun Terhubung · Stok tersedia</div><div class="account-list" data-linked-accounts="'+esc(x.id)+'">Memuat akun dan stok...</div></div>').join('');
  $('adminIdResult').querySelectorAll('[data-save-tier]').forEach(b=>b.onclick=async()=>{const id=b.dataset.saveTier,tier=$('adminIdResult').querySelector('[data-tier="'+CSS.escape(id)+'"]').value;const {error}=await sb.from('id_records').update({tier,updated_at:new Date().toISOString()}).eq('id',id);if(error)alert(err(error));else{window.adminIds.find(x=>x.id===id).tier=tier;renderTierColumns();renderIdSearch()}});
  $('adminIdResult').querySelectorAll('[data-delete-id]').forEach(b=>b.onclick=async()=>{if(!confirm('Hapus ID '+b.dataset.deleteId+' beserta data terkait?'))return;const {error}=await sb.from('id_records').delete().eq('id',b.dataset.deleteId);if(error)alert(err(error));else{window.adminIds=window.adminIds.filter(x=>x.id!==b.dataset.deleteId);renderTierColumns();renderIdSearch();$('statIds').textContent=window.adminIds.length}});
+ try{
+  const ids=list.map(x=>x.id);
+  const {data:links,error:linksError}=await sb.from('id_master_accounts').select('id,master_account_id,master_accounts(id,username,code)').in('id',ids);
+  if(linksError)throw linksError;
+  const accountIds=[...new Set((links||[]).map(x=>x.master_account_id||x.master_accounts?.id).filter(Boolean))];
+  let stockRows=[];
+  if(accountIds.length){const {data,error}=await sb.from('master_account_stock').select('master_account_id,available_stock').in('master_account_id',accountIds);if(error)throw error;stockRows=data||[]}
+  if(request!==tierSearchRequest)return;
+  const stockByAccount=new Map(stockRows.map(x=>[x.master_account_id,Number(x.available_stock)]));
+  const priority=['GA','CBA','CBA1','CBA2','GA1'];
+  for(const item of list){
+   const card=$('adminIdResult').querySelector('[data-linked-accounts="'+CSS.escape(item.id)+'"]');
+   if(!card)continue;
+   const own=(links||[]).filter(x=>x.id===item.id).sort((a,b)=>{const ac=String(a.master_accounts?.code||'').toUpperCase(),bc=String(b.master_accounts?.code||'').toUpperCase(),ai=priority.indexOf(ac),bi=priority.indexOf(bc);return (ai<0?priority.length:ai)-(bi<0?priority.length:bi)||ac.localeCompare(bc)});
+   if(!own.length){card.textContent='Belum ada akun terhubung.';continue}
+   card.innerHTML=own.map(x=>{const code=esc(x.master_accounts?.code||'Kode tidak tersedia'),name=esc(x.master_accounts?.username||'Nama tidak tersedia'),stock=stockByAccount.get(x.master_account_id||x.master_accounts?.id);return '<div class="account" style="display:flex;justify-content:space-between;gap:10px"><span><b>'+code+'</b> · '+name+'</span><b>Stok: '+(Number.isFinite(stock)?stock:'—')+'</b></div>'}).join('');
+  }
+ }catch(e){if(request===tierSearchRequest){$('adminIdResult').querySelectorAll('[data-linked-accounts]').forEach(el=>el.textContent='Gagal memuat akun/stok: '+err(e))}}
 }
 function renderAccounts(){
  const q=$('accountSearch').value.trim().toLowerCase();const rows=accounts.filter(a=>(a.code+' '+a.username).toLowerCase().includes(q));
