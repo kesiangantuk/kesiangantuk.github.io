@@ -359,7 +359,7 @@ async function restoreBackup(file){
   const currentAccountIdByCode=new Map(currentAccounts.map(a=>[codeNorm(a.code),a.id]));
   const rels=[],relSet=new Set();
   for(const x of d.id_raw_entries){
-   for(const token of String(x.raw_value||'').split(/[,;\\n]/)){
+   for(const token of String(x.raw_value||'').split(/[,;\n]/)){
     const mappedId=currentAccountIdByCode.get(codeNorm(token));
     if(!mappedId)continue;
     const key=x.id+'|'+mappedId;
